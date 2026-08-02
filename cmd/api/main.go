@@ -1,6 +1,7 @@
 package main
 
 import (
+	"chat-core/internal/database"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -10,6 +11,8 @@ import (
 )
 
 func main() {
+	db:=database.ConnectDB()
+	_=db
 	r := chi.NewRouter()
 	r.Use(middleware.Logger)
 
@@ -23,6 +26,6 @@ func main() {
 		json.NewEncoder(w).Encode(respons)
 	})
 
-	fmt.Println("server menyala di 8080")
+	fmt.Println("\nserver menyala di 8080")
 	http.ListenAndServe(":8080",r)
 }

@@ -6,7 +6,7 @@ Proyek ini dikembangkan secara bertahap dengan memecah kompleksitas domain menja
   - [x] Merancang ERD (Entity Relationship Diagram)
   - [x] Menetapkan arsitektur microservices dan infrastruktur Docker.
 - [ ] **Fase 2: Core Domain Implementation**
-  - [ ] Membangun struktur direktori standar (cmd/, internal/, pkg/)
+  - [x] Membangun struktur direktori standar (cmd/, internal/, pkg/)
   - [ ] Membangun operasi CRUD dasar dan REST API Gateway.
   - [ ] Membangun WebSocket Gateway Service dengan Goroutines.
 - [ ] **Fase 3: Security & Access Control**
