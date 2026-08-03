@@ -8,3 +8,6 @@
 - Perancangan skema basis data fisik murni (`.sql`) dengan aturan *constraint* relasional (`CASCADE` & `SET NULL`) dan skenario *soft delete*.
 - Pembuatan cetakan *struct* Entitas (`User`, `Conversation`, `Message`, `Participant`) di `internal/entity/`.
 - Inisiasi kerangka *Repository Pattern* menggunakan kontrak *Interface* untuk lapisan data.
+- Implementasi `UserService` dengan enkripsi *password* menggunakan pustaka `bcrypt`.
+- Pembuatan `UserHandler` untuk menerima *request* registrasi (JSON) dan menghubungkannya dengan *Service*.
+- Pembuatan *package helper* global `pkg/response` untuk standardisasi format JSON API (Success & Error).
