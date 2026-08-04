@@ -11,3 +11,8 @@
 - Implementasi `UserService` dengan enkripsi *password* menggunakan pustaka `bcrypt`.
 - Pembuatan `UserHandler` untuk menerima *request* registrasi (JSON) dan menghubungkannya dengan *Service*.
 - Pembuatan *package helper* global `pkg/response` untuk standardisasi format JSON API (Success & Error).
+- Implementasi pemuat konfigurasi `.env` menggunakan pustaka `godotenv`.
+- Pembuatan fungsi *helper* `jwt.GenerateToken` untuk menerbitkan JSON Web Token.
+- Implementasi `UserService` dan `UserHandler` untuk fitur Login pengguna.
+- Implementasi `AuthMiddleware` untuk memvalidasi token dan mengekstraksi `Context` pengguna.
+- Integrasi perlindungan *endpoint* (contoh: `/api/v1/profile`) menggunakan grup `chi.Router`.

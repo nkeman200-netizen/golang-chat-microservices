@@ -3,8 +3,10 @@ package main
 import (
 	"chat-core/internal/database"
 	"chat-core/internal/handler"
+	mdd "chat-core/internal/middleware"
 	"chat-core/internal/repository"
 	"chat-core/internal/service"
+	"encoding/json"
 	"fmt"
 	"net/http"
 
@@ -32,6 +34,17 @@ func main() {
 
 	r.Post("/api/v1/register",userH.Register)
 	r.Post("/api/v1/login",userH.Login)
+
+	r.Group(func(r chi.Router) {
+		r.Use(mdd.AuthMiddleware)
+		r.Get("/api/v1/profile",func(w http.ResponseWriter, r *http.Request) {
+			w.Header().Set("Content-Type","application/json")
+			userID:=r.Context().Value(mdd.UserIDKey).(uint64)
+
+			w.WriteHeader(http.StatusOK)
+			json.NewEncoder(w).Encode(map[string]uint{"user_id":uint(userID)})
+		})	
+	})
 
 	//buka jalur komunikasi
 	fmt.Println("\nserver menyala di 8080")
