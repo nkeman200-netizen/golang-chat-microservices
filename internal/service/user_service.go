@@ -3,6 +3,7 @@ package service
 import (
 	"chat-core/internal/entity"
 	"chat-core/internal/repository"
+	"chat-core/pkg/jwt"
 	"context"
 	"errors"
 
@@ -11,6 +12,7 @@ import (
 
 type UserService interface {
 	RegisterUser(c context.Context, name string, email string, rawPassword string) (*entity.User,error)
+	LoginUser(c context.Context,email string, password string) (string,error)
 }
 
 type userServiceImp struct {
@@ -44,4 +46,24 @@ func (u *userServiceImp) RegisterUser(c context.Context, name string, email stri
 		return nil,errors.New("Repository error: "+err.Error())
 	}
 	return &usr,nil
+}
+
+func (u *userServiceImp) LoginUser(c context.Context,email string, password string) (string,error){
+	user,err:=u.repo.FindByEmail(c,email)
+	if err != nil {
+		return "", errors.New("Email atau password salah")
+	}
+	if user==nil { // kalo hasilnya ketemu, artinya ada duplikasi
+		return "", errors.New("Email atau password salah")
+	}
+	err=bcrypt.CompareHashAndPassword([]byte(user.Password),[]byte(password))
+	if err != nil {
+		return "", errors.New("Email atau password salah")
+	}
+
+	signedString,err:=jwt.GenerateToken(user.ID)
+	if err != nil {
+		return "", err
+	}
+	return signedString,nil
 }

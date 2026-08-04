@@ -13,17 +13,16 @@ type RegisterRequest struct{
 	Password string `json:"password"`
 }
 
-type APIRespons struct{
-	Status string `json:"status"`
-	Message string `json:"message"`
-	Data interface{} `json:"data,omitempty"`
+type LoginRequest struct{
+	Email string `json:"email"`
+	Password string `json:"password"`
 }
 
 type userHandler struct {
 	usrSrv service.UserService
 }
 
-func NewUserHanler(usrSrv service.UserService) *userHandler {
+func NewUserHandler(usrSrv service.UserService) *userHandler {
 	return &userHandler{usrSrv: usrSrv}
 }
 
@@ -43,4 +42,24 @@ func(h *userHandler) Register(w http.ResponseWriter, r *http.Request){
 	}
 
 	response.Success(w,http.StatusCreated,"Register pengguna berhasil",usr)
+}
+
+func(h *userHandler) Login(w http.ResponseWriter, r *http.Request){
+	w.Header().Set("Content-Type","application/json")
+	var logReq LoginRequest
+	err:=json.NewDecoder(r.Body).Decode(&logReq)
+	if err != nil {
+		response.Error(w,http.StatusBadRequest,"Format json tidak valid")
+		return 
+	}
+	jwt,err:=h.usrSrv.LoginUser(r.Context(),logReq.Email,logReq.Password)
+	if err != nil {
+		response.Error(w,http.StatusInternalServerError,err.Error())
+		return 
+	}
+	data:=map[string]string{
+		"token":jwt,
+	}
+	response.Success(w,http.StatusOK,"Berhasil login",data)
+
 }

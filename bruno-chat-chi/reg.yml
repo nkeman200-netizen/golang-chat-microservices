@@ -1,0 +1,22 @@
+info:
+  name: reg
+  type: http
+
+http:
+  method: POST
+  url: http://localhost:8080/api/v1/register
+  body:
+    type: json
+    data: |-
+      {
+          "name": "Sofyan Yunus",
+          "email": "sofyan@example.com",
+          "password": "rahasia_banget"
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
