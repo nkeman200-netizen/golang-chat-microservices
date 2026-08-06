@@ -27,6 +27,10 @@ func main() {
 	userR:=repository.NewUserRepositoryImpl(db)
 	userS:=service.NewUserServiceImp(userR)
 	userH:=handler.NewUserHandler(userS)
+	
+	convR:=repository.NewCreateConversationImpl(db)
+	convS:=service.NewConversationServiceImpl(convR)
+	convH:=handler.NewConversationHandler(convS)
 
 	//load koneksi router
 	r := chi.NewRouter()
@@ -46,6 +50,8 @@ func main() {
 		})	
 		
 		r.Get("/api/v1/search",userH.Search)
+
+		r.Post("/api/v1/conversation",convH.CreateConversationTx)
 	})
 
 	//buka jalur komunikasi
