@@ -1,0 +1,25 @@
+info:
+  name: search users
+  type: http
+
+http:
+  method: GET
+  url: http://localhost:8080/api/v1/search?name=soso&cursor_id=3
+  headers:
+    - name: Authorization
+      value: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoxLCJpc3MiOiJjaGF0LWNvcmUtYXBwIiwiZXhwIjoxNzg2MDY0ODIxLCJpYXQiOjE3ODU5Nzg0MjF9.5zNXDQ7fIOu9dKo6Fr8vnpr1ZqvG4dPr5AVz46mZENA
+  params:
+    - name: name
+      value: soso
+      type: query
+    - name: cursor_id
+      value: "3"
+      type: query
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5
+​

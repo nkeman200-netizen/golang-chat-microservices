@@ -5,6 +5,7 @@ import (
 	"chat-core/pkg/response"
 	"encoding/json"
 	"net/http"
+	"strconv"
 )
 
 type RegisterRequest struct{
@@ -16,6 +17,11 @@ type RegisterRequest struct{
 type LoginRequest struct{
 	Email string `json:"email"`
 	Password string `json:"password"`
+}
+
+type PaginateRequest struct{
+	CursorID uint64 `json:"cursor_id"`
+	Limit int `json:"limit"`
 }
 
 type userHandler struct {
@@ -62,4 +68,23 @@ func(h *userHandler) Login(w http.ResponseWriter, r *http.Request){
 	}
 	response.Success(w,http.StatusOK,"Berhasil login",data)
 
+}
+
+func(h *userHandler) Search(w http.ResponseWriter, r *http.Request){
+	w.Header().Set("Content-Type","application/json")
+	// yang diambil dari query sudah pasti bertipe string
+	name:=r.URL.Query().Get("name")
+	cursorID:=r.URL.Query().Get("cursor_id")
+	limit:=r.URL.Query().Get("limit")
+
+	// parse parse dulu
+	cursorIDUint,_:=strconv.ParseUint(cursorID,10,64)
+	limitInt,_:=strconv.Atoi(limit)
+
+	users,err:=h.usrSrv.SearchUsers(r.Context(),name,cursorIDUint,limitInt)
+	if err != nil {
+		response.Error(w,http.StatusInternalServerError,"Gagal mencari user: "+err.Error())
+		return 
+	}
+	response.Success(w,http.StatusOK,"Berhasil mencari users",users)
 }

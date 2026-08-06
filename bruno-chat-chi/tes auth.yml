@@ -1,13 +1,14 @@
 info:
   name: tes auth
   type: http
+  seq: 1
 
 http:
   method: GET
   url: http://localhost:8080/api/v1/profile
   headers:
     - name: Authorization
-      value: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoxLCJpc3MiOiJjaGF0LWNvcmUtYXBwIiwiZXhwIjoxNzg1OTQ4MTQ1LCJpYXQiOjE3ODU4NjE3NDV9.xRWsciz0GMDW46K7bdlPlpR-115XXLxWs1qpkUH4rr4
+      value: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoxLCJpc3MiOiJjaGF0LWNvcmUtYXBwIiwiZXhwIjoxNzg2MDY0ODIxLCJpYXQiOjE3ODU5Nzg0MjF9.5zNXDQ7fIOu9dKo6Fr8vnpr1ZqvG4dPr5AVz46mZENA
   auth: inherit
 
 settings:

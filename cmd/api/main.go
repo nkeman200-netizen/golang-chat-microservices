@@ -44,6 +44,8 @@ func main() {
 			w.WriteHeader(http.StatusOK)
 			json.NewEncoder(w).Encode(map[string]uint{"user_id":uint(userID)})
 		})	
+		
+		r.Get("/api/v1/search",userH.Search)
 	})
 
 	//buka jalur komunikasi

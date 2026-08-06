@@ -16,3 +16,6 @@
 - Implementasi `UserService` dan `UserHandler` untuk fitur Login pengguna.
 - Implementasi `AuthMiddleware` untuk memvalidasi token dan mengekstraksi `Context` pengguna.
 - Integrasi perlindungan *endpoint* (contoh: `/api/v1/profile`) menggunakan grup `chi.Router`.
+- Implementasi pencarian pengguna berdasarkan nama atau email di `UserRepository` menggunakan klausa `LIKE` dan `OR`.
+- Implementasi arsitektur *Cursor-Based Pagination* (`cursor_id` dan `limit`) pada lapisan *Repository* dan *Service* untuk mencegah beban berlebih pada memori.
+- Pembuatan *endpoint* `GET /api/v1/search` pada `UserHandler` dengan penanganan ekstraksi *URL Query Parameter*.
