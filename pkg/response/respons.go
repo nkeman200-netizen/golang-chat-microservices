@@ -3,12 +3,23 @@ package response
 import (
 	"encoding/json"
 	"net/http"
+	"time"
 )
 
 type APIRespons struct {
 	Status  string      `json:"status"`
 	Message string      `json:"message"`
 	Data    interface{} `json:"data,omitempty"`
+}
+
+type ConversationRespons struct{
+	ID uint64 `json:"id"`
+	Type string `json:"type"`
+	DisplayName string `json:"display_name"`
+	DisplayAvatar *string `json:"display_avatar"`
+	SenderID *uint64 `json:"sender_id"`
+	LastMessageText *string `json:"last_message_text"`
+	LastMessageAt time.Time `json:"last_message_at"`
 }
 
 func Success(w http.ResponseWriter, code int, msg string, data interface{}) {

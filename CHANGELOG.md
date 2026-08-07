@@ -31,3 +31,8 @@
 - Implementasi *Database Transaction* (ACID) menggunakan `*sql.Tx` pada `ConversationRepository` untuk mencegah anomali data (rumah hantu) saat membuat ruang obrolan dan menambahkan peserta.
 - Implementasi `ConversationService` dengan kemampuan injeksi dinamis *array* peserta agar mendukung pembuatan *private chat* dan *group chat* melalui satu fungsi.
 - Pembuatan *endpoint* `POST /api/v1/conversation` dengan pengamanan injeksi *Context* JWT, memastikan pembuat *request* selalu tergabung sebagai partisipan obrolan.
+
+**[2026-08-08]**
+- Implementasi fitur `GetConversations` (Inbox) pada `ConversationRepository` menggunakan SQL *Multiple Join* yang dioptimalkan untuk membedakan logika penamaan *private chat* dan *group chat*.
+- Penambahan fungsi `GetConversations` pada lapisan *Service* dan *Handler*.
+- Standardisasi respons API dengan penanganan nilai `NULL` SQL menggunakan tipe data *pointer* pada *struct* `ConversationRespons`.

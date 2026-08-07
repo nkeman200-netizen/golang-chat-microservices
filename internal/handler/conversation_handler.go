@@ -56,3 +56,18 @@ func (ch *conversationHandler) CreateConversationTx(w http.ResponseWriter, r *ht
 	// respons created, return data new conversation dan id participants
 	response.Success(w,http.StatusCreated,"Berhail membuat conversation baru",data)
 }
+
+func(ch *conversationHandler) GetConversations(w http.ResponseWriter, r *http.Request){
+	w.Header().Set("Content-Type","application/json")
+	userID:=r.Context().Value(middleware.UserIDKey).(uint64)
+	conv,err:=ch.convSrv.GetConversations(r.Context(),userID)
+	if err != nil {
+		response.Error(w,http.StatusInternalServerError,"kesalahan pada server: "+err.Error())
+		return 
+	}
+	data:=map[string]any{
+		"user_id":userID,
+		"conversations":conv,
+	}
+	response.Success(w,http.StatusOK,"Berhasil mengambil semua conversations",data)
+}

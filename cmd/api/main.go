@@ -52,6 +52,7 @@ func main() {
 		r.Get("/api/v1/search",userH.Search)
 
 		r.Post("/api/v1/conversation",convH.CreateConversationTx)
+		r.Get("/api/v1/conversation",convH.GetConversations)
 	})
 
 	//buka jalur komunikasi
