@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
@@ -16,8 +17,12 @@ import (
 )
 
 func main() {
+	loc,err:=time.LoadLocation("Asia/Jakarta")
+	if err == nil {
+		time.Local=loc
+	}
 	//load pembaca env
-	err := godotenv.Load()
+	err = godotenv.Load()
 	if err != nil {
 		fmt.Println("Warning: File .env tidak ditemukan, menggunakan variabel sistem")
 	}
@@ -31,6 +36,10 @@ func main() {
 	convR:=repository.NewCreateConversationImpl(db)
 	convS:=service.NewConversationServiceImpl(convR)
 	convH:=handler.NewConversationHandler(convS)
+
+	msgR:=repository.NewMessageImpl(db)
+	msgS:=service.NewMessageServiceImp(msgR)
+	msgH:=handler.NewMessageHandler(msgS)
 
 	//load koneksi router
 	r := chi.NewRouter()
@@ -53,6 +62,8 @@ func main() {
 
 		r.Post("/api/v1/conversation",convH.CreateConversationTx)
 		r.Get("/api/v1/conversation",convH.GetConversations)
+
+		r.Post("/api/v1/message",msgH.CreateMessageTx)
 	})
 
 	//buka jalur komunikasi

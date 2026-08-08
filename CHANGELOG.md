@@ -36,3 +36,8 @@
 - Implementasi fitur `GetConversations` (Inbox) pada `ConversationRepository` menggunakan SQL *Multiple Join* yang dioptimalkan untuk membedakan logika penamaan *private chat* dan *group chat*.
 - Penambahan fungsi `GetConversations` pada lapisan *Service* dan *Handler*.
 - Standardisasi respons API dengan penanganan nilai `NULL` SQL menggunakan tipe data *pointer* pada *struct* `ConversationRespons`.
+
+**[2026-08-08]**
+- Implementasi *Database Transaction* pada `MessageRepository` untuk fitur pengiriman pesan, memastikan tabel `messages` dan pembaruan `last_message_at` di tabel `conversations` berjalan secara atomik (ACID).
+- Pembuatan `MessageService` dengan logika validasi pembersihan karakter spasi kosong (*trim space*) pada teks pesan.
+- Implementasi `MessageHandler` dan *endpoint* `POST /api/v1/message` dengan pengamanan identitas pengirim berbasis ekstraksi JWT *Context* untuk mencegah manipulasi ID (*Sender Injection*).
