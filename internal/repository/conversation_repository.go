@@ -9,6 +9,7 @@ import (
 type ConversationRepository interface {
 	CreateConversationTx(c context.Context, name *string, tipe string, ids []uint64) (uint64, error)
 	GetConversations(c context.Context, userID uint64) ([]response.ConversationRespons, error)
+	GetExistByUserID(c context.Context, convID uint64,userID uint64) bool
 }
 
 type conversationRepositoryImpl struct {
@@ -95,4 +96,16 @@ func (cr *conversationRepositoryImpl) CreateConversationTx(c context.Context, na
 		return 0, err
 	}
 	return uint64(idNew), nil
+}
+
+func (cr *conversationRepositoryImpl) GetExistByUserID(c context.Context, convID uint64,userID uint64) bool{
+	qr:="select id from participants where conversation_id=? and user_id=?"
+	var id uint64
+	err:=cr.db.QueryRowContext(c,qr,convID,userID).Scan(&id)
+	if err!=nil {
+		if err== sql.ErrNoRows {
+			return false
+		}
+	}
+	return true
 }

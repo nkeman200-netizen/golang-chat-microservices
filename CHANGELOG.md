@@ -41,3 +41,8 @@
 - Implementasi *Database Transaction* pada `MessageRepository` untuk fitur pengiriman pesan, memastikan tabel `messages` dan pembaruan `last_message_at` di tabel `conversations` berjalan secara atomik (ACID).
 - Pembuatan `MessageService` dengan logika validasi pembersihan karakter spasi kosong (*trim space*) pada teks pesan.
 - Implementasi `MessageHandler` dan *endpoint* `POST /api/v1/message` dengan pengamanan identitas pengirim berbasis ekstraksi JWT *Context* untuk mencegah manipulasi ID (*Sender Injection*).
+
+**[2026-08-08]**
+- Refaktor arsitektur API `GetMessage` ke standar RESTful menggunakan *Path Parameter* (`/conversation/{id}/message`) untuk identitas *resource* dan *Query Parameter* untuk *cursor pagination*.
+- Penyempurnaan *defensive programming* pada ekstraksi URL parameter di *Handler* dengan konversi tipe data yang aman dan injeksi nilai bawaan (*fallback*).
+- **Penyelesaian Fase 2 (Core Domain Implementation):** Alur operasional obrolan dari autentikasi, pembuatan ruang, hingga pengiriman dan pemuatan riwayat pesan telah beroperasi penuh secara *end-to-end*.

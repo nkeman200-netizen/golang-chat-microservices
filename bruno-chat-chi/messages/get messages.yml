@@ -1,0 +1,24 @@
+info:
+  name: get messages
+  type: http
+  seq: 1
+
+http:
+  method: GET
+  url: http://localhost:8080/api/v1/message
+  headers:
+    - name: Authorization
+      value: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoyLCJpc3MiOiJjaGF0LWNvcmUtYXBwIiwiZXhwIjoxNzg2MjMyNzgwLCJpYXQiOjE3ODYxNDYzODB9.PJRJJxQDsrGDkSMvb4j_u9fr72-AFOJFXMvU5BKN7Xo
+  body:
+    type: json
+    data: |-
+      {
+        "conversation_id": 3
+      }
+  auth: inherit
+
+settings:
+  encodeUrl: true
+  timeout: 0
+  followRedirects: true
+  maxRedirects: 5

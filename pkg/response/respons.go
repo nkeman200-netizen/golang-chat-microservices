@@ -22,6 +22,14 @@ type ConversationRespons struct{
 	LastMessageAt time.Time `json:"last_message_at"`
 }
 
+type MessageRespons struct {
+	ID             uint64    `json:"id"`
+	SenderID         uint64    `json:"sender_id"`
+	Body         string    `json:"body"`
+	CreatedAt      time.Time `json:"created_at"`
+	UpdatedAt      time.Time `json:"updated_at"`
+}
+
 func Success(w http.ResponseWriter, code int, msg string, data interface{}) {
 	w.Header().Set("Content-Type","application/json")
 	w.WriteHeader(code)

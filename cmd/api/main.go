@@ -38,7 +38,7 @@ func main() {
 	convH:=handler.NewConversationHandler(convS)
 
 	msgR:=repository.NewMessageImpl(db)
-	msgS:=service.NewMessageServiceImp(msgR)
+	msgS:=service.NewMessageServiceImp(msgR,convR)
 	msgH:=handler.NewMessageHandler(msgS)
 
 	//load koneksi router
@@ -64,6 +64,7 @@ func main() {
 		r.Get("/api/v1/conversation",convH.GetConversations)
 
 		r.Post("/api/v1/message",msgH.CreateMessageTx)
+		r.Get("/api/v1/conversation/{id}/message",msgH.GetMessage)
 	})
 
 	//buka jalur komunikasi
