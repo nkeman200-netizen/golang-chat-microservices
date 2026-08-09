@@ -3,14 +3,17 @@ package service
 import (
 	"chat-core/internal/entity"
 	"chat-core/internal/repository"
+	"chat-core/pkg/errs"
 	"chat-core/pkg/response"
 	"context"
-	"errors"
+	"strings"
+	"time"
 )
 
 type ConversationService interface {
 	CreateConversationTx(c context.Context, name *string, tipe string, ids []uint64) (*entity.Conversation, error)
 	GetConversations(c context.Context, userID uint64) ([]response.ConversationRespons, error)
+	SearchConversations(c context.Context, userID uint64, keyword string, cursorTime *time.Time, cursorID *uint64, limit int, tipe string) ([]response.ConversationRespons, error)
 }
 
 type conversationServiceImpl struct {
@@ -21,15 +24,43 @@ func NewConversationServiceImpl(convRepo repository.ConversationRepository) Conv
 	return &conversationServiceImpl{convRepo: convRepo}
 }
 
+// SearchConversations implements [ConversationService].
+func (cs *conversationServiceImpl) SearchConversations(c context.Context, userID uint64, keyword string, cursorTime *time.Time, cursorID *uint64, limit int, tipe string) ([]response.ConversationRespons, error) {
+	keyword=strings.TrimSpace(keyword)
+	if limit==0 {
+		limit=20
+	}
+	if cursorTime.IsZero() {
+		cursorTime=nil
+	}
+	if *cursorID==0 {
+		cursorID=nil
+	}
+	tipe=strings.TrimSpace(tipe)
+	if tipe!="" && tipe!="group" && tipe!="private" {
+		return nil,	errs.NewErrInvalidRequest("Forrmat filter salah")
+	}
+	
+	convs,err:=cs.convRepo.SearchConversations(c,userID,keyword,cursorTime,cursorID,limit,tipe)
+	if err != nil {
+		return nil,errs.NewErrInternalServerErr(err)
+	}
+	return convs,nil
+}
+
 // GetConversations implements [ConversationService].
 func (cs *conversationServiceImpl) GetConversations(c context.Context, userID uint64) ([]response.ConversationRespons, error) {
-	return cs.convRepo.GetConversations(c,userID)
+	convs,err:=cs.convRepo.GetConversations(c, userID)
+	if err != nil {
+		return nil,errs.NewErrInternalServerErr(err)
+	}
+	return convs,nil
 }
 
 // CreateConversationTx implements [ConversationService].
 func (cs *conversationServiceImpl) CreateConversationTx(c context.Context, name *string, tipe string, ids []uint64) (*entity.Conversation, error) {
 	if tipe != "private" && tipe != "group" {
-		return nil, errors.New("Format tipe salah")
+		return nil, errs.NewErrInvalidRequest("Format tipe salah")
 	}
 
 	if name != nil && *name == "" {
@@ -37,12 +68,12 @@ func (cs *conversationServiceImpl) CreateConversationTx(c context.Context, name 
 	}
 
 	if tipe == "group" && name == nil {
-		return nil, errors.New("Conversation bertipe group harus memiliki nama")
+		return nil, errs.NewErrInvalidRequest("Conversation bertipe group harus memiliki nama")
 	}
 
 	idNew, err := cs.convRepo.CreateConversationTx(c, name, tipe, ids)
 	if err != nil {
-		return nil, err
+		return nil, errs.NewErrInternalServerErr(err)
 	}
 	var newConversation entity.Conversation
 	newConversation.ID = idNew

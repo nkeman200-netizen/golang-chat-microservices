@@ -5,15 +5,15 @@ Proyek ini dikembangkan secara bertahap dengan memecah kompleksitas domain menja
 - [x] **Fase 1: System Design & Data Modeling**
   - [x] Merancang ERD (Entity Relationship Diagram)
   - [x] Menetapkan arsitektur microservices dan infrastruktur Docker.
-- [ ] **Fase 2: Core Domain Implementation**
+- [x] **Fase 2: Core Domain Implementation**
   - [x] Membangun struktur direktori standar (cmd/, internal/, pkg/)
-  - [ ] Membangun operasi CRUD dasar dan REST API Gateway.
-  - [ ] Membangun WebSocket Gateway Service dengan Goroutines.
-- [ ] **Fase 3: Security & Access Control**
-  - [ ] Menerapkan Autentikasi Login.
-  - [ ] Mengunci identitas menggunakan Token JWT.
-- [ ] **Fase 4: Optimasi & Enhancements**
-  - [ ] Mengimplementasikan Filtering, Searching, dan Pagination pada riwayat pesan.
+  - [x] Membangun operasi CRUD dasar dan REST API Gateway.
+  - [x] Membangun WebSocket Gateway Service dengan Goroutines.
+- [x] **Fase 3: Security & Access Control**
+  - [x] Menerapkan Autentikasi Login.
+  - [x] Mengunci identitas menggunakan Token JWT.
+- [x] **Fase 4: Optimasi & Enhancements**
+  - [x] Mengimplementasikan Filtering, Searching, dan Pagination pada riwayat pesan.
 - [ ] **Fase 5: Analytics & Reporting**
   - [ ] Membangun modul laporan untuk pihak manajemen (Owner) menggunakan agregasi SQL.
 - [ ] **Fase 6: Gateway & Deployment**

@@ -46,3 +46,16 @@
 - Refaktor arsitektur API `GetMessage` ke standar RESTful menggunakan *Path Parameter* (`/conversation/{id}/message`) untuk identitas *resource* dan *Query Parameter* untuk *cursor pagination*.
 - Penyempurnaan *defensive programming* pada ekstraksi URL parameter di *Handler* dengan konversi tipe data yang aman dan injeksi nilai bawaan (*fallback*).
 - **Penyelesaian Fase 2 (Core Domain Implementation):** Alur operasional obrolan dari autentikasi, pembuatan ruang, hingga pengiriman dan pemuatan riwayat pesan telah beroperasi penuh secara *end-to-end*.
+
+**[2026-08-09]**
+- Implementasi fitur pencarian Inbox (`SearchConversations`) menggunakan klausa `LIKE` dan `COALESCE` untuk menangani pencarian nama grup maupun *private chat* secara dinamis.
+- Penerapan arsitektur *Strangler Pattern* dengan memisahkan *endpoint* pencarian (`/conversation/search`) dari pengambilan obrolan utama untuk menjaga stabilitas *Core Domain*.
+- Implementasi *Tuple Pagination* tingkat lanjut (`last_message_at`, `id`) pada MySQL untuk mencegah anomali data (*Jumping Cursor* dan *Collision Bug*) saat menyaring obrolan.
+- Penambahan teknik *Defensive Programming* di lapisan *Service* untuk menetralisir *Zero Value* dari kursor waktu (*timestamp*).
+
+**[2026-08-09]**
+- Implementasi modul *Custom Error* (`pkg/errs/AppError`) untuk memisahkan logika status kode HTTP dari lapisan *Service*, mempertahankan prinsip *Clean Architecture*.
+- Refaktor mekanisme penanganan *error* di seluruh *Handler* (User, Conversation, Message) menggunakan `errors.As` untuk mencegah ancaman *Panic Crash* akibat kegagalan *Type Assertion*.
+- Perbaikan *bug* ekstraksi JSON *payload* primitif pada *endpoint* `CreateMessageTx` menggunakan *struct request* standar.
+- Implementasi *endpoint* pencarian teks pesan (`GET /conversation/{id}/message/search`) menggunakan kombinasi *Path Parameter* dan *Query Parameter* dengan arsitektur *Cursor-Based Pagination* yang aman dari anomali.
+- **Penyelesaian Fase 4 (Optimasi & Enhancements):** Seluruh pilar *Searching*, *Filtering*, dan *Pagination* tingkat lanjut untuk Inbox dan Riwayat Pesan telah beroperasi dengan standar keamanan level industri.

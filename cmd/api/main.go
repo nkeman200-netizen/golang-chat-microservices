@@ -62,9 +62,11 @@ func main() {
 
 		r.Post("/api/v1/conversation",convH.CreateConversationTx)
 		r.Get("/api/v1/conversation",convH.GetConversations)
+		r.Get("/api/v1/conversation/search",convH.SearchConversations)
 
-		r.Post("/api/v1/message",msgH.CreateMessageTx)
-		r.Get("/api/v1/conversation/{id}/message",msgH.GetMessage)
+		r.Post("/api/v1/conversation/{conversation_id}/message",msgH.CreateMessageTx)
+		r.Get("/api/v1/conversation/{conversation_id}/message",msgH.GetMessage)
+		r.Get("/api/v1/conversation/{conversation_id}/message/search",msgH.SearchMessage)
 	})
 
 	//buka jalur komunikasi

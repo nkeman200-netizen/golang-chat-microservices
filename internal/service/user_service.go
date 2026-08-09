@@ -3,6 +3,7 @@ package service
 import (
 	"chat-core/internal/entity"
 	"chat-core/internal/repository"
+	"chat-core/pkg/errs"
 	"chat-core/pkg/jwt"
 	"context"
 	"errors"
@@ -32,7 +33,8 @@ func (u *userServiceImp) RegisterUser(c context.Context, name string, email stri
 		return nil, errors.New("Gagal memeriksa database: " + err.Error())
 	}
 	if existUser != nil { // kalo hasilnya ketemu, artinya ada duplikasi
-		return nil, errors.New("Email telah terdaftar. Silahkan login atau gunakan email lain")
+		// return nil, errors.New("Email telah terdaftar. Silahkan login atau gunakan email lain")
+		return nil, errs.NewErrInvalidRequest("Email telah terdaftar. Silahkan login atau gunakan email lain")
 	}
 	hash, err := bcrypt.GenerateFromPassword([]byte(rawPassword), bcrypt.DefaultCost)
 	if err != nil {
@@ -45,7 +47,7 @@ func (u *userServiceImp) RegisterUser(c context.Context, name string, email stri
 	usr.Password = string(hash)
 	err = u.repo.CreateUser(c, &usr)
 	if err != nil {
-		return nil, errors.New("Repository error: " + err.Error())
+		return nil, errs.NewErrInternalServerErr(err)
 	}
 	return &usr, nil
 }
@@ -53,19 +55,19 @@ func (u *userServiceImp) RegisterUser(c context.Context, name string, email stri
 func (u *userServiceImp) LoginUser(c context.Context, email string, password string) (string, error) {
 	user, err := u.repo.FindByEmail(c, email)
 	if err != nil {
-		return "", errors.New("Email atau password salah")
+		return "", errs.NewErrUnauthorize("Email atau password salah")
 	}
 	if user == nil { // kalo hasilnya ketemu, artinya ada duplikasi
-		return "", errors.New("Email atau password salah")
+		return "", errs.NewErrUnauthorize("Email atau password salah")
 	}
 	err = bcrypt.CompareHashAndPassword([]byte(user.Password), []byte(password))
 	if err != nil {
-		return "", errors.New("Email atau password salah")
+		return "", errs.NewErrUnauthorize("Email atau password salah")
 	}
 
 	signedString, err := jwt.GenerateToken(user.ID)
 	if err != nil {
-		return "", err
+		return "", errs.NewErrInternalServerErr(err)
 	}
 	return signedString, nil
 }
@@ -79,5 +81,10 @@ func (u *userServiceImp) SearchUsers(c context.Context, name string, cursorID ui
 		limit=100
 	}
 	name= strings.TrimSpace(name)
-	return u.repo.SearchUsers(c,name,cursorID,limit)
+	//cursorid ga perlu di pointer, karena query kita id > ?
+	users,err:=u.repo.SearchUsers(c,name,cursorID,limit) 
+	if err != nil {
+		return nil, errs.NewErrInternalServerErr(err)
+	}
+	return users,nil
 }

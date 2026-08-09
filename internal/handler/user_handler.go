@@ -2,8 +2,10 @@ package handler
 
 import (
 	"chat-core/internal/service"
+	"chat-core/pkg/errs"
 	"chat-core/pkg/response"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"strconv"
 )
@@ -42,8 +44,14 @@ func(h *userHandler) Register(w http.ResponseWriter, r *http.Request){
 		return 
 	}
 	usr,err:=h.usrSrv.RegisterUser(r.Context(),regReq.Name,regReq.Email,regReq.Password)
-	if err!=nil {
-		response.Error(w,http.StatusInternalServerError,err.Error())	
+	if err != nil {
+		var appErr *errs.AppError		
+		if errors.As(err, &appErr) {
+			response.Error(w, appErr.Code, appErr.Message)
+			return 
+		}
+		// Fallback Jaga-jaga: Jika error-nya bukan dari errs.AppError, jangan sampai server mati!
+		response.Error(w, http.StatusInternalServerError, "Terjadi kesalahan sistem yang tidak terduga")
 		return 
 	}
 
@@ -83,7 +91,13 @@ func(h *userHandler) Search(w http.ResponseWriter, r *http.Request){
 
 	users,err:=h.usrSrv.SearchUsers(r.Context(),name,cursorIDUint,limitInt)
 	if err != nil {
-		response.Error(w,http.StatusInternalServerError,"Gagal mencari user: "+err.Error())
+		var appErr *errs.AppError		
+		if errors.As(err, &appErr) {
+			response.Error(w, appErr.Code, appErr.Message)
+			return 
+		}
+		// Fallback Jaga-jaga: Jika error-nya bukan dari errs.AppError, jangan sampai server mati!
+		response.Error(w, http.StatusInternalServerError, "Terjadi kesalahan sistem yang tidak terduga")
 		return 
 	}
 	response.Success(w,http.StatusOK,"Berhasil mencari users",users)
