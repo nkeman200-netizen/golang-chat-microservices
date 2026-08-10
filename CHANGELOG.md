@@ -59,3 +59,10 @@
 - Perbaikan *bug* ekstraksi JSON *payload* primitif pada *endpoint* `CreateMessageTx` menggunakan *struct request* standar.
 - Implementasi *endpoint* pencarian teks pesan (`GET /conversation/{id}/message/search`) menggunakan kombinasi *Path Parameter* dan *Query Parameter* dengan arsitektur *Cursor-Based Pagination* yang aman dari anomali.
 - **Penyelesaian Fase 4 (Optimasi & Enhancements):** Seluruh pilar *Searching*, *Filtering*, dan *Pagination* tingkat lanjut untuk Inbox dan Riwayat Pesan telah beroperasi dengan standar keamanan level industri.
+
+**[2026-08-10]**
+- **Penyelesaian Fase 5 (Analytics & Reporting):** Implementasi agregasi SQL (`COUNT`, `GROUP BY`, `COALESCE`) untuk metrik Dasbor Volume Pesan Harian, Obrolan Teraktif, dan Adopsi Pengguna.
+- Implementasi arsitektur *Role-Based Access Control* (RBAC) dengan penambahan properti `Role` pada entitas `User` dan injeksi *payload* ke dalam JWT *claims*.
+- Pembuatan *middleware* pengamanan bertingkat (`AuthMiddlewareAdmin`) untuk memblokir akses selain admin ke *endpoint* analitik.
+- Pemisahan alur registrasi (`RegisterUser` dan `RegisterAdmin`) pada lapisan *Service* dan *Handler* untuk menjaga *Business Logic*, dengan tetap menerapkan *DRY Principle* pada fungsi `CreateUser` di *Repository*.
+- Penambalan kutu (bug) fatal pada kueri `FindByEmail` yang sebelumnya gagal memuat parameter `role` ke dalam alur autentikasi *login*.

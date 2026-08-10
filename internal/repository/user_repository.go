@@ -22,8 +22,8 @@ func NewUserRepositoryImpl(db *sql.DB) UserRepository {
 
 // CreateUser implements [UserRepository].
 func (u *userRepositoryImpl) CreateUser(ctx context.Context, user *entity.User) error {
-	qry := "insert into users(name,email,password,avatar_url) values (?,?,?,?)"
-	rslt, err := u.db.ExecContext(ctx, qry, user.Name, user.Email, user.Password, user.AvatarURL)
+	qry := "insert into users(name,email,password,avatar_url,role) values (?,?,?,?,?)"
+	rslt, err := u.db.ExecContext(ctx, qry, user.Name, user.Email, user.Password, user.AvatarURL,user.Role)
 	if err != nil {
 		return err
 	}
@@ -45,6 +45,7 @@ func (u *userRepositoryImpl) FindByEmail(ctx context.Context, email string) (*en
 		&usr.Email,
 		&usr.Password,
 		&usr.DeletedAt,
+		&usr.Role,
 	)
 	if err != nil { //eror terbagi jadi dua case
 		if err == sql.ErrNoRows { //1. kalo emailnya ga dipake

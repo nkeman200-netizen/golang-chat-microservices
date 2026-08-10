@@ -58,6 +58,30 @@ func(h *userHandler) Register(w http.ResponseWriter, r *http.Request){
 	response.Success(w,http.StatusCreated,"Register pengguna berhasil",usr)
 }
 
+func(h *userHandler) RegisterAdmin(w http.ResponseWriter, r *http.Request){
+	w.Header().Set("Content-type", "application/json")
+	var regReq RegisterRequest
+
+	err:=json.NewDecoder(r.Body).Decode(&regReq)
+	if err!=nil {
+		response.Error(w,http.StatusBadRequest,"Format json tidak valid")	
+		return 
+	}
+	usr,err:=h.usrSrv.RegisterAdmin(r.Context(),regReq.Name,regReq.Email,regReq.Password)
+	if err != nil {
+		var appErr *errs.AppError		
+		if errors.As(err, &appErr) {
+			response.Error(w, appErr.Code, appErr.Message)
+			return 
+		}
+		// Fallback Jaga-jaga: Jika error-nya bukan dari errs.AppError, jangan sampai server mati!
+		response.Error(w, http.StatusInternalServerError, "Terjadi kesalahan sistem yang tidak terduga")
+		return 
+	}
+
+	response.Success(w,http.StatusCreated,"Register pengguna berhasil",usr)
+}
+
 func(h *userHandler) Login(w http.ResponseWriter, r *http.Request){
 	w.Header().Set("Content-Type","application/json")
 	var logReq LoginRequest

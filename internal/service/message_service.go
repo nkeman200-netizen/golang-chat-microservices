@@ -40,7 +40,7 @@ func (m *messageServiceImpl) SearchMessage(c context.Context, cursorID *uint64, 
 	if err != nil {
 		return nil,errs.NewErrInternalServerErr(err)
 	}
-	return msgs, nil
+	return *msgs, nil
 }
 
 // GetMessage implements [MessageService].
@@ -60,7 +60,7 @@ func (m *messageServiceImpl) GetMessage(c context.Context, cursorID *uint64, lim
 	if err != nil {
 		return nil,errs.NewErrInternalServerErr(err)
 	}
-	return msgs,nil
+	return *msgs,nil
 }
 
 // CreateMessageTx implements [MessageService].

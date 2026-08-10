@@ -9,12 +9,14 @@ import (
 
 type UserClaim struct {
 	UserID uint64 `json:"user_id"`
+	Role string `json:"role"`
 	jwt.RegisteredClaims 
 }
 
-func GenerateToken(userId uint64) (string, error) {
+func GenerateToken(userId uint64, role string) (string, error) {
 	claims:=UserClaim{
 		UserID: userId,
+		Role: role,
 		RegisteredClaims: jwt.RegisteredClaims{
 			ExpiresAt: jwt.NewNumericDate(time.Now().Add(24*time.Hour)),
 			IssuedAt: jwt.NewNumericDate(time.Now()),

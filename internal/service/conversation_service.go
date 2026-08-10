@@ -45,7 +45,7 @@ func (cs *conversationServiceImpl) SearchConversations(c context.Context, userID
 	if err != nil {
 		return nil,errs.NewErrInternalServerErr(err)
 	}
-	return convs,nil
+	return *convs,nil
 }
 
 // GetConversations implements [ConversationService].
@@ -54,7 +54,7 @@ func (cs *conversationServiceImpl) GetConversations(c context.Context, userID ui
 	if err != nil {
 		return nil,errs.NewErrInternalServerErr(err)
 	}
-	return convs,nil
+	return *convs,nil
 }
 
 // CreateConversationTx implements [ConversationService].

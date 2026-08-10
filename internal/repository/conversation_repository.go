@@ -9,9 +9,9 @@ import (
 
 type ConversationRepository interface {
 	CreateConversationTx(c context.Context, name *string, tipe string, ids []uint64) (uint64, error)
-	GetConversations(c context.Context, userID uint64) ([]response.ConversationRespons, error)
+	GetConversations(c context.Context, userID uint64) (*[]response.ConversationRespons, error)
 	GetExistByUserID(c context.Context, convID uint64, userID uint64) bool
-	SearchConversations(c context.Context, userID uint64, keyword string, cursorTime *time.Time, cursorID *uint64, limit int, tipe string) ([]response.ConversationRespons, error)
+	SearchConversations(c context.Context, userID uint64, keyword string, cursorTime *time.Time, cursorID *uint64, limit int, tipe string) (*[]response.ConversationRespons, error)
 }
 
 type conversationRepositoryImpl struct {
@@ -23,7 +23,7 @@ func NewCreateConversationImpl(db *sql.DB) ConversationRepository {
 }
 
 // SearchConversations implements [ConversationRepository].
-func (cr *conversationRepositoryImpl) SearchConversations(c context.Context, userID uint64, keyword string, cursorTime *time.Time, cursorID *uint64, limit int, tipe string) ([]response.ConversationRespons, error) {
+func (cr *conversationRepositoryImpl) SearchConversations(c context.Context, userID uint64, keyword string, cursorTime *time.Time, cursorID *uint64, limit int, tipe string) (*[]response.ConversationRespons, error) {
 	sql := `select
 			c.id,
 			c.type,
@@ -80,11 +80,11 @@ func (cr *conversationRepositoryImpl) SearchConversations(c context.Context, use
 		}
 		convs = append(convs, conv)
 	}
-	return convs, err
+	return &convs, err
 }
 
 // GetConversations implements [ConversationRepository].
-func (cr *conversationRepositoryImpl) GetConversations(c context.Context, userID uint64) ([]response.ConversationRespons, error) {
+func (cr *conversationRepositoryImpl) GetConversations(c context.Context, userID uint64) (*[]response.ConversationRespons, error) {
 	sql := `select
 		c.id,
 		c.type,
@@ -125,7 +125,7 @@ func (cr *conversationRepositoryImpl) GetConversations(c context.Context, userID
 		}
 		convs = append(convs, conv)
 	}
-	return convs, err
+	return &convs, err
 }
 
 // CreateConversationTx implements [ConversationRepository].

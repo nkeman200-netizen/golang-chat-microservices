@@ -8,8 +8,8 @@ import (
 
 type MessageRepository interface {
 	CreateMessageTx(c context.Context, convID uint64, senderID uint64, body string) error
-	GetMessage(c context.Context, cursorID *uint64, limit int, convID uint64) ([]response.MessageRespons, error)
-	SearchMessage(c context.Context, cursorID *uint64, limit int, convID uint64, keyword string) ([]response.MessageRespons, error)
+	GetMessage(c context.Context, cursorID *uint64, limit int, convID uint64) (*[]response.MessageRespons, error)
+	SearchMessage(c context.Context, cursorID *uint64, limit int, convID uint64, keyword string) (*[]response.MessageRespons, error)
 }
 
 type messageRepositoryImpl struct {
@@ -21,7 +21,7 @@ func NewMessageImpl(db *sql.DB) MessageRepository {
 }
 
 // SearchMessage implements [MessageRepository].
-func (m *messageRepositoryImpl) SearchMessage(c context.Context, cursorID *uint64, limit int, convID uint64, keyword string) ([]response.MessageRespons, error) {
+func (m *messageRepositoryImpl) SearchMessage(c context.Context, cursorID *uint64, limit int, convID uint64, keyword string) (*[]response.MessageRespons, error) {
 	var arg []any
 	var qr string
 
@@ -62,11 +62,11 @@ func (m *messageRepositoryImpl) SearchMessage(c context.Context, cursorID *uint6
 		}
 		messages = append(messages, message)
 	}
-	return messages, nil
+	return &messages, nil
 }
 
 // GetMessage implements [MessageRepository].
-func (m *messageRepositoryImpl) GetMessage(c context.Context, cursorID *uint64, limit int, convID uint64) ([]response.MessageRespons, error) {
+func (m *messageRepositoryImpl) GetMessage(c context.Context, cursorID *uint64, limit int, convID uint64) (*[]response.MessageRespons, error) {
 	var arg []any
 	var qr string
 	if cursorID == nil {
@@ -106,7 +106,7 @@ func (m *messageRepositoryImpl) GetMessage(c context.Context, cursorID *uint64, 
 		}
 		messages = append(messages, message)
 	}
-	return messages, nil
+	return &messages, nil
 }
 
 // CreateMessageTx implements [MessageRepository].

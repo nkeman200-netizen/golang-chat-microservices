@@ -41,6 +41,10 @@ func main() {
 	msgS:=service.NewMessageServiceImp(msgR,convR)
 	msgH:=handler.NewMessageHandler(msgS)
 
+	anlyR:=repository.NewAnalyticRepositoryImpl(db)
+	anlyS:=service.NewAnalyticServiceImpl(anlyR)
+	anlyH:=handler.NewAnalyticHandlerImpl(anlyS)
+
 	//load koneksi router
 	r := chi.NewRouter()
 	r.Use(middleware.Logger)
@@ -56,17 +60,27 @@ func main() {
 
 			w.WriteHeader(http.StatusOK)
 			json.NewEncoder(w).Encode(map[string]uint{"user_id":uint(userID)})
-		})	
+		})
 		
 		r.Get("/api/v1/search",userH.Search)
 
 		r.Post("/api/v1/conversation",convH.CreateConversationTx)
 		r.Get("/api/v1/conversation",convH.GetConversations)
 		r.Get("/api/v1/conversation/search",convH.SearchConversations)
-
+		
 		r.Post("/api/v1/conversation/{conversation_id}/message",msgH.CreateMessageTx)
 		r.Get("/api/v1/conversation/{conversation_id}/message",msgH.GetMessage)
 		r.Get("/api/v1/conversation/{conversation_id}/message/search",msgH.SearchMessage)
+		
+		r.Group(func(r chi.Router) {
+			r.Use(mdd.AuthMiddlewareAdmin)
+			r.Get("/api/v1/analytic/daily_message_volume",anlyH.DailyMessagesVolume)
+			r.Get("/api/v1/analytic/top_active_conversations",anlyH.TopActiveConversations)
+			r.Get("/api/v1/analytic/user_growth_and_adoption",anlyH.UserGrowthAndAdoption)
+
+			r.Post("/api/v1/register/admin",userH.RegisterAdmin)
+			
+		})
 	})
 
 	//buka jalur komunikasi

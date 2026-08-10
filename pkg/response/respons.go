@@ -22,6 +22,17 @@ type ConversationRespons struct{
 	LastMessageAt time.Time `json:"last_message_at"`
 }
 
+type AnalyticConversationRespons struct{
+	ID uint64 `json:"id"`
+	DisplayName string `json:"display_name"`
+	CountMessage int `json:"count"`
+}
+
+type UserGrowthAndAdoptionRespons struct{
+	TotalUsers int `json:"total_users"`
+	ActiveUsers int `json:"active_users"`
+}
+
 type MessageRespons struct {
 	ID             uint64    `json:"id"`
 	SenderID         uint64    `json:"sender_id"`
