@@ -66,3 +66,7 @@
 - Pembuatan *middleware* pengamanan bertingkat (`AuthMiddlewareAdmin`) untuk memblokir akses selain admin ke *endpoint* analitik.
 - Pemisahan alur registrasi (`RegisterUser` dan `RegisterAdmin`) pada lapisan *Service* dan *Handler* untuk menjaga *Business Logic*, dengan tetap menerapkan *DRY Principle* pada fungsi `CreateUser` di *Repository*.
 - Penambalan kutu (bug) fatal pada kueri `FindByEmail` yang sebelumnya gagal memuat parameter `role` ke dalam alur autentikasi *login*.
+
+**[2026-08-10]**
+- **Penyelesaian Fase 6 (Gateway & Deployment):** Pembersihan *hardcode* pada kredensial *database* dan *port* server dengan mengimplementasikan pembacaan *Environment Variables* (`.env`).
+- Pemasangan *middleware* CORS (`go-chi/cors`) pada API Gateway untuk mengizinkan akses lintas domain (*Cross-Origin*) dari aplikasi *Frontend*, menjadikan API siap untuk lingkungan produksi.

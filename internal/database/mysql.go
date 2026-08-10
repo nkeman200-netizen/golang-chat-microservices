@@ -4,13 +4,14 @@ import (
 	"database/sql"
 	"fmt"
 	"log"
+	"os"
 	"time"
 
 	_ "github.com/go-sql-driver/mysql"
 )
 
 func ConnectDB() *sql.DB{
-	dsn:="root:rootpassword@tcp(127.0.0.1:3306)/golang_chat_db?charset=utf8mb4&parseTime=True&loc=Asia%2FJakarta"
+	dsn:=os.Getenv("DSN")
 	db,err:= sql.Open("mysql",dsn)
 	if err!=nil {
 		log.Fatalf("Gagal membuka database, dsn salah: %v",err)

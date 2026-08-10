@@ -9,10 +9,12 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/http"
+	"os"
 	"time"
 
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
+	"github.com/go-chi/cors"
 	"github.com/joho/godotenv"
 )
 
@@ -48,6 +50,15 @@ func main() {
 	//load koneksi router
 	r := chi.NewRouter()
 	r.Use(middleware.Logger)
+	// Konfigurasi dasar CORS untuk tahap development
+	r.Use(cors.Handler(cors.Options{
+		AllowedOrigins:   []string{"https://*", "http://*"}, // Di production, ganti dengan domain frontend yang asli
+		AllowedMethods:   []string{"GET", "POST", "PUT", "DELETE", "OPTIONS"},
+		AllowedHeaders:   []string{"Accept", "Authorization", "Content-Type"},
+		AllowCredentials: true,
+		MaxAge:           300, 
+	}))
+
 
 	r.Post("/api/v1/register",userH.Register)
 	r.Post("/api/v1/login",userH.Login)
@@ -84,8 +95,9 @@ func main() {
 	})
 
 	//buka jalur komunikasi
-	fmt.Println("\nserver menyala di 8080")
-	err=http.ListenAndServe(":8080",r)
+	fmt.Println("\nserver menyala")
+	port:=os.Getenv("SERVE")
+	err=http.ListenAndServe(port,r)
 	if err != nil {
 		fmt.Println("Gagal menyalakan server: ",err)
 	}
