@@ -1,0 +1,15 @@
+info:
+  name: tes
+  type: websocket
+  seq: 1
+
+websocket:
+  url: ws://localhost:8081/api/v1/ws
+  message:
+    type: text
+    data: dadasfa
+  auth: inherit
+
+settings:
+  timeout: 0
+  keepAliveInterval: 0

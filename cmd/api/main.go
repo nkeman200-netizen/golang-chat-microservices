@@ -26,7 +26,7 @@ func main() {
 	//load pembaca env
 	err = godotenv.Load()
 	if err != nil {
-		fmt.Println("Warning: File .env tidak ditemukan, menggunakan variabel sistem")
+		fmt.Println("Warning: File .env tidak ditemukan")
 	}
 	//load koneksi database
 	db:=database.ConnectDB()
@@ -96,7 +96,7 @@ func main() {
 
 	//buka jalur komunikasi
 	fmt.Println("\nserver menyala")
-	port:=os.Getenv("SERVE")
+	port:=os.Getenv("CR_SERVE")
 	err=http.ListenAndServe(port,r)
 	if err != nil {
 		fmt.Println("Gagal menyalakan server: ",err)

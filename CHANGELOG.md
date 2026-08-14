@@ -70,3 +70,9 @@
 **[2026-08-10]**
 - **Penyelesaian Fase 6 (Gateway & Deployment):** Pembersihan *hardcode* pada kredensial *database* dan *port* server dengan mengimplementasikan pembacaan *Environment Variables* (`.env`).
 - Pemasangan *middleware* CORS (`go-chi/cors`) pada API Gateway untuk mengizinkan akses lintas domain (*Cross-Origin*) dari aplikasi *Frontend*, menjadikan API siap untuk lingkungan produksi.
+
+**[2026-08-15]**
+- Membangun struktur *concurrency* dasar menggunakan `Hub` dan `Client`.
+- Mengimplementasikan `ReadPump` dan `WritePump` untuk transmisi data *real-time*.
+- Menambahkan fitur *Heartbeat* (Ping-Pong) untuk mendeteksi *Zombie Connection* dan membersihkan RAM.
+- Membuat *endpoint* Jabat Tangan `/api/v1/ws` menggunakan `gorilla/websocket`.
