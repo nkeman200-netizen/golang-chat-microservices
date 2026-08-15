@@ -14,6 +14,7 @@ type ConversationService interface {
 	CreateConversationTx(c context.Context, name *string, tipe string, ids []uint64) (*entity.Conversation, error)
 	GetConversations(c context.Context, userID uint64) ([]response.ConversationRespons, error)
 	SearchConversations(c context.Context, userID uint64, keyword string, cursorTime *time.Time, cursorID *uint64, limit int, tipe string) ([]response.ConversationRespons, error)
+	GetParticipantsByConversationID(c context.Context, convID uint64) ([]response.ParticipantsRepons, error)
 }
 
 type conversationServiceImpl struct {
@@ -24,37 +25,46 @@ func NewConversationServiceImpl(convRepo repository.ConversationRepository) Conv
 	return &conversationServiceImpl{convRepo: convRepo}
 }
 
+// GetParticipantsByConversationID implements [ConversationService].
+func (cs *conversationServiceImpl) GetParticipantsByConversationID(c context.Context, convID uint64) ([]response.ParticipantsRepons, error) {
+	prts,err:=cs.convRepo.GetParticipantsByConversationID(c,convID)
+	if err != nil {
+		return nil, errs.NewErrInternalServerErr(err)
+	}
+	return prts,nil
+}
+
 // SearchConversations implements [ConversationService].
 func (cs *conversationServiceImpl) SearchConversations(c context.Context, userID uint64, keyword string, cursorTime *time.Time, cursorID *uint64, limit int, tipe string) ([]response.ConversationRespons, error) {
-	keyword=strings.TrimSpace(keyword)
-	if limit==0 {
-		limit=20
+	keyword = strings.TrimSpace(keyword)
+	if limit == 0 {
+		limit = 20
 	}
 	if cursorTime.IsZero() {
-		cursorTime=nil
+		cursorTime = nil
 	}
-	if *cursorID==0 {
-		cursorID=nil
+	if *cursorID == 0 {
+		cursorID = nil
 	}
-	tipe=strings.TrimSpace(tipe)
-	if tipe!="" && tipe!="group" && tipe!="private" {
-		return nil,	errs.NewErrInvalidRequest("Forrmat filter salah")
+	tipe = strings.TrimSpace(tipe)
+	if tipe != "" && tipe != "group" && tipe != "private" {
+		return nil, errs.NewErrInvalidRequest("Forrmat filter salah")
 	}
-	
-	convs,err:=cs.convRepo.SearchConversations(c,userID,keyword,cursorTime,cursorID,limit,tipe)
+
+	convs, err := cs.convRepo.SearchConversations(c, userID, keyword, cursorTime, cursorID, limit, tipe)
 	if err != nil {
-		return nil,errs.NewErrInternalServerErr(err)
+		return nil, errs.NewErrInternalServerErr(err)
 	}
-	return *convs,nil
+	return *convs, nil
 }
 
 // GetConversations implements [ConversationService].
 func (cs *conversationServiceImpl) GetConversations(c context.Context, userID uint64) ([]response.ConversationRespons, error) {
-	convs,err:=cs.convRepo.GetConversations(c, userID)
+	convs, err := cs.convRepo.GetConversations(c, userID)
 	if err != nil {
-		return nil,errs.NewErrInternalServerErr(err)
+		return nil, errs.NewErrInternalServerErr(err)
 	}
-	return *convs,nil
+	return *convs, nil
 }
 
 // CreateConversationTx implements [ConversationService].

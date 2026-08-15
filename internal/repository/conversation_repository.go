@@ -12,6 +12,7 @@ type ConversationRepository interface {
 	GetConversations(c context.Context, userID uint64) (*[]response.ConversationRespons, error)
 	GetExistByUserID(c context.Context, convID uint64, userID uint64) bool
 	SearchConversations(c context.Context, userID uint64, keyword string, cursorTime *time.Time, cursorID *uint64, limit int, tipe string) (*[]response.ConversationRespons, error)
+	GetParticipantsByConversationID(c context.Context, convID uint64) ([]response.ParticipantsRepons, error)
 }
 
 type conversationRepositoryImpl struct {
@@ -20,6 +21,26 @@ type conversationRepositoryImpl struct {
 
 func NewCreateConversationImpl(db *sql.DB) ConversationRepository {
 	return &conversationRepositoryImpl{db: db}
+}
+
+// GetParticipantsByConversationID implements [ConversationRepository].
+func (cr *conversationRepositoryImpl) GetParticipantsByConversationID(c context.Context, convID uint64) ([]response.ParticipantsRepons, error) {
+	qr:="select user_id from participants where conversation_id=?"
+	rows,err:=cr.db.QueryContext(c,qr,convID)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	var prts []response.ParticipantsRepons
+	for rows.Next(){
+		var prt response.ParticipantsRepons
+		rows.Scan(
+			&prt.UserID,
+		)
+		prts = append(prts, prt)
+	}
+	return prts,nil
 }
 
 // SearchConversations implements [ConversationRepository].
@@ -43,28 +64,29 @@ func (cr *conversationRepositoryImpl) SearchConversations(c context.Context, use
 			left join users u on u.id=p_oth.user_id
 			where coalesce(c.name, u.name) like ?
 		`
-	
-	var args []any
-	args = append(args, userID,userID,"%"+keyword+"%")
 
-	if cursorID!=nil && cursorTime!=nil{
-		sql+=" and (c.last_message_at,c.id) < (?,?)" //tupel cursor, membungkus kedua kolom tersebut di dalam kurung agar MySQL mengevaluasinya sebagai satu kesatuan
-		args = append(args, *cursorTime,*cursorID) //kalo ke sql, kirim value nya jangan pointernya
+	var args []any
+	args = append(args, userID, userID, "%"+keyword+"%")
+
+	if cursorID != nil && cursorTime != nil {
+		sql += " and (c.last_message_at,c.id) < (?,?)" //tupel cursor, membungkus kedua kolom tersebut di dalam kurung agar MySQL mengevaluasinya sebagai satu kesatuan
+		args = append(args, *cursorTime, *cursorID)    //kalo ke sql, kirim value nya jangan pointernya
 	}
-	if tipe!="" {
-		sql+=" and c.type=?"
+	if tipe != "" {
+		sql += " and c.type=?"
 		args = append(args, tipe)
 	}
 
-	sql+=" order by c.last_message_at desc, c.id desc limit ?"
+	sql += " order by c.last_message_at desc, c.id desc limit ?"
 	args = append(args, limit)
 
-	rows,err:=cr.db.QueryContext(c,sql,args...)
+	rows, err := cr.db.QueryContext(c, sql, args...)
 	if err != nil {
 		return nil, err
 	}
+	defer rows.Close()
 	var convs []response.ConversationRespons
-	for rows.Next(){
+	for rows.Next() {
 		var conv response.ConversationRespons
 		err := rows.Scan(
 			&conv.ID,
@@ -108,6 +130,7 @@ func (cr *conversationRepositoryImpl) GetConversations(c context.Context, userID
 	if err != nil {
 		return nil, err
 	}
+	defer rows.Close()
 	var convs []response.ConversationRespons
 	for rows.Next() {
 		var conv response.ConversationRespons

@@ -47,6 +47,7 @@ func (m *messageRepositoryImpl) SearchMessage(c context.Context, cursorID *uint6
 	if err != nil {
 		return nil, err
 	}
+	defer rows.Close()
 	var messages []response.MessageRespons
 	for rows.Next() {
 		var message response.MessageRespons
@@ -91,6 +92,7 @@ func (m *messageRepositoryImpl) GetMessage(c context.Context, cursorID *uint64, 
 	if err != nil {
 		return nil, err
 	}
+	defer rows.Close()
 	var messages []response.MessageRespons
 	for rows.Next() {
 		var message response.MessageRespons

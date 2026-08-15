@@ -6,8 +6,12 @@ info:
 websocket:
   url: ws://localhost:8081/api/v1/ws
   message:
-    type: text
-    data: dadasfa
+    type: json
+    data: |-
+      {
+        "conversation_id": 1,
+        "text": "asdfads"
+      }
   auth: inherit
 
 settings:

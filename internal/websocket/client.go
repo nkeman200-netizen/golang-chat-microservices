@@ -1,10 +1,17 @@
 package websocket
 
 import (
+	"chat-core/internal/service"
+	jwtL "chat-core/pkg/jwt"
+	"chat-core/pkg/response"
+	"context"
+	"encoding/json"
 	"log"
 	"net/http"
+	"os"
 	"time"
 
+	"github.com/golang-jwt/jwt/v5"
 	"github.com/gorilla/websocket"
 )
 
@@ -16,6 +23,12 @@ const(
 	maxMessageSize = 512
 )
 
+type MessagePayload struct{
+	UserID uint64 `json:"user_id"`
+	ConversationID uint64 `json:"conversation_id"`
+	Text string `json:"text"`
+}
+
 var upgrade=websocket.Upgrader{
 	ReadBufferSize: 1024,
 	WriteBufferSize: 1024,
@@ -26,9 +39,10 @@ var upgrade=websocket.Upgrader{
 
 type Client struct {
 	hub  *Hub
-	send chan []byte
+	send chan *MessagePayload
 	conn *websocket.Conn
 	user uint64
+	msgService service.MessageService
 }
 
 func(c *Client) ReadPump(){
@@ -52,7 +66,22 @@ func(c *Client) ReadPump(){
 			}
 			break
 		}
-		c.hub.broadcast<-msg
+		var payload MessagePayload
+		err=json.Unmarshal(msg,&payload)
+		if err != nil {
+			log.Println("Fungsi unmarshal gagal: "+err.Error())
+			continue
+		}
+		payload.UserID=c.user
+
+		ctx,cancel:=context.WithTimeout(context.Background(),5*time.Second)
+		defer cancel()
+		err=c.msgService.CreateMessageTx(ctx,payload.ConversationID,payload.UserID,payload.Text)
+		if err != nil {
+			c.conn.WriteMessage(websocket.CloseInternalServerErr,nil)
+			return 
+		}
+		c.hub.broadcast<-&payload
 	}
 }
 
@@ -66,16 +95,17 @@ func(c *Client) WritePump(){
 	
 	for{
 		select {
-		case msg,ok:=<-c.send:
+		case payload,ok:=<-c.send: //send pesan
 			if !ok {
 				c.conn.WriteMessage(websocket.CloseMessage,[]byte{})
 				return 
 			}
-			err:=c.conn.WriteMessage(websocket.TextMessage,msg)
+			msgPayload,_:=json.Marshal(payload)
+			err:=c.conn.WriteMessage(websocket.TextMessage,msgPayload)
 			if err != nil {
 				return 
 			}
-		case <-ticker.C:
+		case <-ticker.C://ping pong heartBeat
 			c.conn.SetWriteDeadline(time.Now().Add(pingPeriod))
 			err:=c.conn.WriteMessage(websocket.PingMessage,nil)
 			if err != nil {
@@ -85,7 +115,21 @@ func(c *Client) WritePump(){
 	}
 }
 
-func ServeWS(hub *Hub,w http.ResponseWriter, r *http.Request){
+func ServeWS(msg service.MessageService,hub *Hub,w http.ResponseWriter, r *http.Request){
+	tokenStr:=r.URL.Query().Get("token")
+	claims:=&jwtL.UserClaim{}
+	token,err:=jwt.ParseWithClaims(tokenStr,claims,func(t *jwt.Token) (any, error) {
+		if _,ok:=t.Method.(*jwt.SigningMethodHMAC); !ok {
+			return nil,http.ErrAbortHandler
+		}
+		return []byte(os.Getenv("SECRET_KEY")),nil
+	})
+	
+	if err!=nil || !token.Valid{
+		response.Error(w,http.StatusUnauthorized,"Token tidak valid atau kadaluarsa")
+		return 
+	}
+
 	conn,err:=upgrade.Upgrade(w,r,nil)
 	if err != nil {
 		log.Println("Gagal upgrade ke websocket: "+err.Error())
@@ -94,8 +138,9 @@ func ServeWS(hub *Hub,w http.ResponseWriter, r *http.Request){
 	client:=&Client{
 		hub: hub,
 		conn: conn,
-		send: make(chan []byte,256),
-		user: 1,	
+		send: make(chan *MessagePayload,256),
+		user: claims.UserID,
+		msgService: msg,
 	}
 	hub.register <- client
 

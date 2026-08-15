@@ -50,6 +50,7 @@ func (a *analyticRepositoryImpl) TopActiveConversations(c context.Context) (*[]r
 	if err != nil {
 		return nil, err
 	}
+	defer rows.Close()
 	var convs []response.AnalyticConversationRespons
 	for rows.Next(){
 		var conv response.AnalyticConversationRespons

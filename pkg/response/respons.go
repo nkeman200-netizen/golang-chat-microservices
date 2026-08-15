@@ -12,6 +12,10 @@ type APIRespons struct {
 	Data    interface{} `json:"data,omitempty"`
 }
 
+type ParticipantsRepons struct{
+	UserID         uint64    `json:"user_id"`
+}
+
 type ConversationRespons struct{
 	ID uint64 `json:"id"`
 	Type string `json:"type"`

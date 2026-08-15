@@ -76,3 +76,7 @@
 - Mengimplementasikan `ReadPump` dan `WritePump` untuk transmisi data *real-time*.
 - Menambahkan fitur *Heartbeat* (Ping-Pong) untuk mendeteksi *Zombie Connection* dan membersihkan RAM.
 - Membuat *endpoint* Jabat Tangan `/api/v1/ws` menggunakan `gorilla/websocket`.
+
+**[2026-08-15]**
+- Menambal celah *memory leak* pada WebSocket `Hub` dengan mengimplementasikan pembatalan *context timeout* manual di dalam *infinite loop*.
+- Mengamankan seluruh *Connection Pool* MySQL dengan memastikan penutupan baris data (`defer rows.Close()`) pada modul Pesan, Analitik, dan Obrolan.

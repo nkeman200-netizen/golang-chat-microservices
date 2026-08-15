@@ -1,6 +1,9 @@
 package main
 
 import (
+	"chat-core/internal/database"
+	"chat-core/internal/repository"
+	"chat-core/internal/service"
 	"chat-core/internal/websocket"
 	"log"
 	"net/http"
@@ -20,15 +23,23 @@ func main(){
 	r:=chi.NewRouter()
 	r.Use(middleware.Logger)
 
-	hub:=websocket.NewHub()
+	db:=database.ConnectDB()
+	
+	convR:=repository.NewCreateConversationImpl(db)
+	convS:=service.NewConversationServiceImpl(convR)
+	msgR:=repository.NewMessageImpl(db)
+	msgS:=service.NewMessageServiceImp(msgR,convR)
+	
+	hub:=websocket.NewHub(convS)
 	go hub.Run()
 
 	r.Get("/api/v1/ws",func(w http.ResponseWriter, r *http.Request) {
-		websocket.ServeWS(hub,w,r)
+		websocket.ServeWS(msgS,hub,w,r)
 	})
 
 
 	port:=os.Getenv("WS_SERVE")
+	log.Println("Server menyala di port:"+port)
 	err=http.ListenAndServe(port,r)
 	if err != nil {
 		log.Fatal("Gagal menyalakan server WebSocket")

@@ -38,7 +38,7 @@ func (u *userRepositoryImpl) CreateUser(ctx context.Context, user *entity.User) 
 // FindByEmail implements [UserRepository].
 func (u *userRepositoryImpl) FindByEmail(ctx context.Context, email string) (*entity.User, error) {
 	var usr entity.User
-	qr := "select id, name, email, password, deleted_at from users where email=?"
+	qr := "select id, name, email, password, deleted_at,role from users where email=?"
 	err := u.db.QueryRowContext(ctx, qr, email).Scan( //kalo result 0, langsung lempar eror
 		&usr.ID,
 		&usr.Name,
@@ -63,7 +63,6 @@ func (u *userRepositoryImpl) SearchUsers(c context.Context, name string,  cursor
 	if err != nil { //kalo query context tidak return eror kalo gada data yang ditemukan
 		return nil, err
 	}
-
 	defer rows.Close()
 	var users []entity.User=make([]entity.User, 0,limit)
 
