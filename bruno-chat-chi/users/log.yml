@@ -10,7 +10,7 @@ http:
     type: json
     data: |-
       {
-        "email": "sofyan@example.com",
+        "email": "janan@example.com",
         "password": "rahasia_banget"
       }
   auth: inherit
@@ -20,3 +20,4 @@ settings:
   timeout: 0
   followRedirects: true
   maxRedirects: 5
+​

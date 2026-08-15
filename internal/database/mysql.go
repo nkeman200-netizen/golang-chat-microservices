@@ -2,8 +2,7 @@ package database
 
 import (
 	"database/sql"
-	"fmt"
-	"log"
+	"log/slog"
 	"os"
 	"time"
 
@@ -14,7 +13,8 @@ func ConnectDB() *sql.DB{
 	dsn:=os.Getenv("DSN")
 	db,err:= sql.Open("mysql",dsn)
 	if err!=nil {
-		log.Fatalf("Gagal membuka database, dsn salah: %v",err)
+		slog.Error("Gagal membuka database, DSN salah", "error", err)
+		os.Exit(1)
 	}
 
 	db.SetMaxOpenConns(100) //seberapa banyak yang boleh nyambung bersamaan
@@ -24,8 +24,9 @@ func ConnectDB() *sql.DB{
 	
 	err= db.Ping()
 	if err!=nil {
-		log.Fatalf("Gagal koneksi ke database: %v",err)
+		slog.Error("Gagal koneksi (Ping) ke database MySQL", "error", err)
+		os.Exit(1)
 	}
-	fmt.Print("Koneksi ke database mysql berhasil")
+	slog.Info("Koneksi ke database MySQL berhasil")	
 	return db
 }

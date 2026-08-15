@@ -1,0 +1,20 @@
+info:
+  name: janan
+  type: websocket
+  seq: 1
+
+websocket:
+  url: ws://localhost:8081/api/v1/ws?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjozLCJyb2xlIjoidXNlciIsImlzcyI6ImNoYXQtY29yZS1hcHAiLCJleHAiOjE3ODY4NjczOTQsImlhdCI6MTc4Njc4MDk5NH0.Zzlt_XDvS5ZI6nDyp0ry4a6BpY_Hl2qVE_-yWEXH8g8
+  message:
+    type: json
+    data: |-
+      {
+        "conversation_id": 3,
+        "text": "tes gagal"
+      }
+  auth: inherit
+
+settings:
+  timeout: 0
+  keepAliveInterval: 0
+​

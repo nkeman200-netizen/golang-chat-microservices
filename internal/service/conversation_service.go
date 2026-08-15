@@ -15,6 +15,7 @@ type ConversationService interface {
 	GetConversations(c context.Context, userID uint64) ([]response.ConversationRespons, error)
 	SearchConversations(c context.Context, userID uint64, keyword string, cursorTime *time.Time, cursorID *uint64, limit int, tipe string) ([]response.ConversationRespons, error)
 	GetParticipantsByConversationID(c context.Context, convID uint64) ([]response.ParticipantsRepons, error)
+	GetExistByUserID(c context.Context, convID uint64, userID uint64) bool
 }
 
 type conversationServiceImpl struct {
@@ -25,13 +26,18 @@ func NewConversationServiceImpl(convRepo repository.ConversationRepository) Conv
 	return &conversationServiceImpl{convRepo: convRepo}
 }
 
+// GetExistByUserID implements [ConversationService].
+func (cs *conversationServiceImpl) GetExistByUserID(c context.Context, convID uint64, userID uint64) bool {
+	return cs.convRepo.GetExistByUserID(c,convID,userID)
+}
+
 // GetParticipantsByConversationID implements [ConversationService].
 func (cs *conversationServiceImpl) GetParticipantsByConversationID(c context.Context, convID uint64) ([]response.ParticipantsRepons, error) {
-	prts,err:=cs.convRepo.GetParticipantsByConversationID(c,convID)
+	prts, err := cs.convRepo.GetParticipantsByConversationID(c, convID)
 	if err != nil {
 		return nil, errs.NewErrInternalServerErr(err)
 	}
-	return prts,nil
+	return prts, nil
 }
 
 // SearchConversations implements [ConversationService].

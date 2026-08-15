@@ -1,0 +1,19 @@
+info:
+  name: sofyan
+  type: websocket
+  seq: 1
+
+websocket:
+  url: ws://localhost:8081/api/v1/ws?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoxLCJyb2xlIjoiYWRtaW4iLCJpc3MiOiJjaGF0LWNvcmUtYXBwIiwiZXhwIjoxNzg2OTE4MzM5LCJpYXQiOjE3ODY4MzE5Mzl9.ecKf-yXY4ZdcJollNtULi2NXxypeugHCDKl33Y0WGMg
+  message:
+    type: json
+    data: |-
+      {
+         "conversation_id": 3,
+         "text": "tes 4 unmarshal dari sofyan"
+      }
+  auth: inherit
+
+settings:
+  timeout: 0
+  keepAliveInterval: 0

@@ -6,7 +6,7 @@ import (
 	"chat-core/pkg/response"
 	"context"
 	"encoding/json"
-	"log"
+	"log/slog"
 	"net/http"
 	"os"
 	"time"
@@ -43,6 +43,7 @@ type Client struct {
 	conn *websocket.Conn
 	user uint64
 	msgService service.MessageService
+	convServise service.ConversationService
 }
 
 func(c *Client) ReadPump(){
@@ -61,24 +62,29 @@ func(c *Client) ReadPump(){
 	for{
 		_,msg,err:=c.conn.ReadMessage()
 		if err != nil {
-			if websocket.IsUnexpectedCloseError(err,websocket.CloseGoingAway,websocket.CloseAbnormalClosure){
-				log.Printf("error: %v",err)
+			if websocket.IsUnexpectedCloseError(err,websocket.CloseGoingAway,websocket.CloseAbnormalClosure,websocket.CloseNormalClosure){
+				slog.Error("Error read message", "user_id", c.user, "error", err)
 			}
 			break
 		}
 		var payload MessagePayload
 		err=json.Unmarshal(msg,&payload)
 		if err != nil {
-			log.Println("Fungsi unmarshal gagal: "+err.Error())
+			slog.Error("Fungsi unmarshal gagal", "user_id", c.user, "error", err)
 			continue
 		}
 		payload.UserID=c.user
 
 		ctx,cancel:=context.WithTimeout(context.Background(),5*time.Second)
 		defer cancel()
+		if exist:=c.convServise.GetExistByUserID(ctx,payload.ConversationID,payload.UserID); !exist {
+			slog.Warn("Unauthorization access attempt", "user_id", payload.UserID, "target_conversation_id", payload.ConversationID)
+			break
+		}
 		err=c.msgService.CreateMessageTx(ctx,payload.ConversationID,payload.UserID,payload.Text)
 		if err != nil {
 			c.conn.WriteMessage(websocket.CloseInternalServerErr,nil)
+			slog.Error("Gagal menyimpan pesan ke database", "user_id", payload.UserID, "conversation_id", payload.ConversationID, "error", err)
 			return 
 		}
 		c.hub.broadcast<-&payload
@@ -115,7 +121,7 @@ func(c *Client) WritePump(){
 	}
 }
 
-func ServeWS(msg service.MessageService,hub *Hub,w http.ResponseWriter, r *http.Request){
+func ServeWS(convServise service.ConversationService,msg service.MessageService,hub *Hub,w http.ResponseWriter, r *http.Request){
 	tokenStr:=r.URL.Query().Get("token")
 	claims:=&jwtL.UserClaim{}
 	token,err:=jwt.ParseWithClaims(tokenStr,claims,func(t *jwt.Token) (any, error) {
@@ -132,8 +138,8 @@ func ServeWS(msg service.MessageService,hub *Hub,w http.ResponseWriter, r *http.
 
 	conn,err:=upgrade.Upgrade(w,r,nil)
 	if err != nil {
-		log.Println("Gagal upgrade ke websocket: "+err.Error())
-		return 
+		slog.Error("Gagal upgrade ke websocket", "error", err)
+		return
 	}
 	client:=&Client{
 		hub: hub,
@@ -141,6 +147,7 @@ func ServeWS(msg service.MessageService,hub *Hub,w http.ResponseWriter, r *http.
 		send: make(chan *MessagePayload,256),
 		user: claims.UserID,
 		msgService: msg,
+		convServise: convServise,
 	}
 	hub.register <- client
 

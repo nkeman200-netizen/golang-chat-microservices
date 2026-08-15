@@ -5,7 +5,7 @@ import (
 	"chat-core/internal/repository"
 	"chat-core/internal/service"
 	"chat-core/internal/websocket"
-	"log"
+	"log/slog"
 	"net/http"
 	"os"
 
@@ -15,9 +15,12 @@ import (
 )
 
 func main(){
+	logger:=slog.New(slog.NewJSONHandler(os.Stdout,nil))
+	slog.SetDefault(logger)
 	err:=godotenv.Load(".env")
 	if err != nil {
-		log.Fatal("Warning: File .env tidak dapat diakses") //gabisa hidup tanpa env
+		slog.Error("Warning: File .env tidak dapat diakses", "error", err) // Menangkap jejak error
+		os.Exit(1)
 	}
 
 	r:=chi.NewRouter()
@@ -30,18 +33,20 @@ func main(){
 	msgR:=repository.NewMessageImpl(db)
 	msgS:=service.NewMessageServiceImp(msgR,convR)
 	
-	hub:=websocket.NewHub(convS)
+	clientR:=database.ConnectRedis()
+	hub:=websocket.NewHub(convS,clientR)
 	go hub.Run()
 
 	r.Get("/api/v1/ws",func(w http.ResponseWriter, r *http.Request) {
-		websocket.ServeWS(msgS,hub,w,r)
+		websocket.ServeWS(convS,msgS,hub,w,r)
 	})
 
 
 	port:=os.Getenv("WS_SERVE")
-	log.Println("Server menyala di port:"+port)
+	slog.Info("Server menyala","port",port)
 	err=http.ListenAndServe(port,r)
 	if err != nil {
-		log.Fatal("Gagal menyalakan server WebSocket")
+		slog.Error("Gagal menyalakan server WebSocket", "error", err)
+		os.Exit(1)
 	}
 }

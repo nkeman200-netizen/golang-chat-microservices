@@ -80,3 +80,9 @@
 **[2026-08-15]**
 - Menambal celah *memory leak* pada WebSocket `Hub` dengan mengimplementasikan pembatalan *context timeout* manual di dalam *infinite loop*.
 - Mengamankan seluruh *Connection Pool* MySQL dengan memastikan penutupan baris data (`defer rows.Close()`) pada modul Pesan, Analitik, dan Obrolan.
+
+**[2026-08-16]**
+- Melakukan transisi arsitektur dari *Monolith* ke *Microservices-ready* dengan mengintegrasikan Redis Pub/Sub.
+- Memisahkan tugas *WebSocket Hub* menjadi *Publisher* (Penyiar) dan *Subscriber* (Pendengar).
+- Mengganti *In-Memory Cache* lokal dengan struktur data *Set* pada Redis Terpusat (O(1) *Lookup* & *Anti-Duplication*).
+- Menerapkan *Context Timeout Isolation* untuk mencegah matinya *Goroutine Subscribe* saat terjadi kegagalan basis data.

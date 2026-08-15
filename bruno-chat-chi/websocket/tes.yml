@@ -4,7 +4,7 @@ info:
   seq: 1
 
 websocket:
-  url: ws://localhost:8081/api/v1/ws
+  url: ws://localhost:8081/api/v1/ws?token=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoxLCJyb2xlIjoiYWRtaW4iLCJpc3MiOiJjaGF0LWNvcmUtYXBwIiwiZXhwIjoxNzg2ODY2NjUyLCJpYXQiOjE3ODY3ODAyNTJ9.FO6Ph458tcuIjYvJ9Z8sj1Aw_q-Qik-6XvznCBrj8Qc
   message:
     type: json
     data: |-

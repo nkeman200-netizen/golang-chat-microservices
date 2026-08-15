@@ -1,6 +1,7 @@
 info:
   name: reg
   type: http
+  seq: 1
 
 http:
   method: POST
@@ -9,8 +10,8 @@ http:
     type: json
     data: |-
       {
-          "name": "Sofyan Yunus",
-          "email": "sofyan@example.com",
+          "name": "janjan",
+          "email": "janan@example.com",
           "password": "rahasia_banget"
       }
   auth: inherit

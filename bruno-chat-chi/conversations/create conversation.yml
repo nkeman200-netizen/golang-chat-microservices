@@ -15,7 +15,7 @@ http:
       {
         "name": "grup 1",
         "type": "group",
-        "ids": [1]
+        "ids": [2]
       }
   auth: inherit
 
