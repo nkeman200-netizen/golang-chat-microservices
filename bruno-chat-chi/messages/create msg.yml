@@ -8,12 +8,13 @@ http:
   url: http://localhost:8080/api/v1/conversation/3/message
   headers:
     - name: Authorization
-      value: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoyLCJpc3MiOiJjaGF0LWNvcmUtYXBwIiwiZXhwIjoxNzg2MjMyNzgwLCJpYXQiOjE3ODYxNDYzODB9.PJRJJxQDsrGDkSMvb4j_u9fr72-AFOJFXMvU5BKN7Xo
+      value: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VyX2lkIjoxLCJyb2xlIjoiYWRtaW4iLCJpc3MiOiJjaGF0LWNvcmUtYXBwIiwiZXhwIjoxNzg2OTc2MzI5LCJpYXQiOjE3ODY4ODk5Mjl9.7jsc8bSFzG5Q4uLlRbG0PWwZgFHqnK3HvwozPWVzh4c
+    - name: X-idempotency-key
+      value: key-002
   body:
     type: json
     data: |-
       {
-        "sender_id": 2,
         "body": "first message"
       }
   auth: inherit

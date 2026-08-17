@@ -44,17 +44,6 @@ func (h *Hub) Run() {
 				delete(h.clients, client)
 				close(client.send)
 			}
-		case payload := <-h.broadcast:
-			ctx,cancel:=context.WithTimeout(context.Background(),3*time.Second)
-			pub,err:=json.Marshal(payload)
-			if err != nil {
-				slog.Error("Eror pada json marshal publish","conversation_id",payload.ConversationID,"error",err)
-				cancel()
-				continue 
-			}
-			
-			h.redisClient.Publish(ctx,"chat_channel",pub)
-			cancel()
 		}
 	}
 }
@@ -82,13 +71,13 @@ func (h *Hub) ListenPubSub(){
 				continue
 			}
 			for _,pID := range prts{
-				h.redisClient.SAdd(c,key,pID.UserID)
+				h.redisClient.SAdd(c,key,pID.UserID) //SET
 			}
 			h.redisClient.Expire(c,key,24*time.Hour)
 			cancel()
 		}
 		
-		prtIDStr,err:=h.redisClient.SMembers(c,key).Result() // kalo ada, langsung pake
+		prtIDStr,err:=h.redisClient.SMembers(c,key).Result() // GET
 		if err != nil {
 			slog.Error("Error pada SMembers listenPubSub", "key", key, "error", err)
 			continue

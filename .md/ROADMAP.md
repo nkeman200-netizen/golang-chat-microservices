@@ -20,3 +20,8 @@ Proyek ini dikembangkan secara bertahap dengan memecah kompleksitas domain menja
   - [ ] Mengonfigurasi CORS agar API bisa ditangkap oleh Frontend.
   - [ ] Menyiapkan variabel lingkungan (.env).
   - [ ] Memindahkan sistem ke server hosting atau VPS.
+- [ ] **Fase 7: Microservices Ultimate Scale (CQRS & Event Sourcing)**
+  - [x] Mengubah infrastruktur *Message Broker* menggunakan Apache Kafka mode KRaft.
+  - [ ] Membangun Gerbang Idempotensi (Redis `SetNX`) pada REST API pengiriman pesan.
+  - [ ] Merombak REST API menjadi *Event Publisher* murni (Command) tanpa koneksi MySQL.
+  - [ ] Membangun *Worker* (Consumer) Goroutine di latar belakang sebagai *Projector* data ke MySQL.

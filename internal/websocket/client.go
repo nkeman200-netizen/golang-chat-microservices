@@ -4,7 +4,6 @@ import (
 	"chat-core/internal/service"
 	jwtL "chat-core/pkg/jwt"
 	"chat-core/pkg/response"
-	"context"
 	"encoding/json"
 	"log/slog"
 	"net/http"
@@ -60,34 +59,13 @@ func(c *Client) ReadPump(){
 	})
 
 	for{
-		_,msg,err:=c.conn.ReadMessage()
+		_,_,err:=c.conn.ReadMessage()
 		if err != nil {
 			if websocket.IsUnexpectedCloseError(err,websocket.CloseGoingAway,websocket.CloseAbnormalClosure,websocket.CloseNormalClosure){
 				slog.Error("Error read message", "user_id", c.user, "error", err)
 			}
 			break
 		}
-		var payload MessagePayload
-		err=json.Unmarshal(msg,&payload)
-		if err != nil {
-			slog.Error("Fungsi unmarshal gagal", "user_id", c.user, "error", err)
-			continue
-		}
-		payload.UserID=c.user
-
-		ctx,cancel:=context.WithTimeout(context.Background(),5*time.Second)
-		defer cancel()
-		if exist:=c.convServise.GetExistByUserID(ctx,payload.ConversationID,payload.UserID); !exist {
-			slog.Warn("Unauthorization access attempt", "user_id", payload.UserID, "target_conversation_id", payload.ConversationID)
-			break
-		}
-		err=c.msgService.CreateMessageTx(ctx,payload.ConversationID,payload.UserID,payload.Text)
-		if err != nil {
-			c.conn.WriteMessage(websocket.CloseInternalServerErr,nil)
-			slog.Error("Gagal menyimpan pesan ke database", "user_id", payload.UserID, "conversation_id", payload.ConversationID, "error", err)
-			return 
-		}
-		c.hub.broadcast<-&payload
 	}
 }
 

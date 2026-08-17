@@ -86,3 +86,14 @@
 - Memisahkan tugas *WebSocket Hub* menjadi *Publisher* (Penyiar) dan *Subscriber* (Pendengar).
 - Mengganti *In-Memory Cache* lokal dengan struktur data *Set* pada Redis Terpusat (O(1) *Lookup* & *Anti-Duplication*).
 - Menerapkan *Context Timeout Isolation* untuk mencegah matinya *Goroutine Subscribe* saat terjadi kegagalan basis data.
+
+**[2026-08-16]**
+- Menambahkan mesin Apache Kafka sebagai *Message Broker* utama pada infrastruktur *microservices* menggunakan Docker Compose.
+- Menerapkan arsitektur KRaft pada Kafka untuk mengeliminasi dependensi Zookeeper.
+
+**[2026-08-17]**
+- Menerapkan arsitektur CQRS dan *Event Sourcing* pada modul pengiriman pesan menggunakan Apache Kafka.
+- Mengimplementasikan Gerbang Idempotensi menggunakan Redis `SetNX` (`X-Idempotency-Key`) untuk mencegah anomali duplikasi pesan akibat *network retry*.
+- Membangun `Kafka Worker` independen menggunakan goroutine untuk memproyeksikan data ke MySQL secara asinkronus (Write Model).
+- Mengonversi `MessageHandler` menjadi murni *Event Publisher* yang membalas *request* secara instan dengan status `202 Accepted`.
+- Menerapkan pola *Envelope JSON* pada *Worker* untuk menyiarkan status `success` dan `error` ke Redis Pub/Sub, memisahkan secara total jalur *Command* (REST API) dan *Query* (WebSocket).

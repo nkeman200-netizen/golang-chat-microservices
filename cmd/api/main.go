@@ -6,6 +6,7 @@ import (
 	mdd "chat-core/internal/middleware"
 	"chat-core/internal/repository"
 	"chat-core/internal/service"
+	"chat-core/internal/worker"
 	"encoding/json"
 	"fmt"
 	"net/http"
@@ -30,6 +31,9 @@ func main() {
 	}
 	//load koneksi database
 	db:=database.ConnectDB()
+	kafkaProducer:=database.ConnectKafkaProducer()
+	redisClient:=database.ConnectRedis()
+	defer kafkaProducer.Close()
 
 	userR:=repository.NewUserRepositoryImpl(db)
 	userS:=service.NewUserServiceImp(userR)
@@ -41,12 +45,15 @@ func main() {
 
 	msgR:=repository.NewMessageImpl(db)
 	msgS:=service.NewMessageServiceImp(msgR,convR)
-	msgH:=handler.NewMessageHandler(msgS)
+	msgH:=handler.NewMessageHandler(msgS,redisClient,kafkaProducer)
 
 	anlyR:=repository.NewAnalyticRepositoryImpl(db)
 	anlyS:=service.NewAnalyticServiceImpl(anlyR)
 	anlyH:=handler.NewAnalyticHandlerImpl(anlyS)
 
+	kafkaWorker:=worker.NewMessageWorker(msgS,redisClient)
+	go kafkaWorker.Run()
+	
 	//load koneksi router
 	r := chi.NewRouter()
 	r.Use(middleware.Logger)

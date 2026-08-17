@@ -1,16 +1,23 @@
 package handler
 
 import (
+	"chat-core/internal/entity"
 	"chat-core/internal/middleware"
 	"chat-core/internal/service"
 	"chat-core/pkg/errs"
 	"chat-core/pkg/response"
 	"encoding/json"
 	"errors"
+	"fmt"
+	"log/slog"
 	"net/http"
 	"strconv"
+	"strings"
+	"time"
 
 	"github.com/go-chi/chi/v5"
+	"github.com/redis/go-redis/v9"
+	"github.com/segmentio/kafka-go"
 )
 
 type createReq struct{
@@ -19,19 +26,43 @@ type createReq struct{
 
 type messageHandler struct {
 	msgSrv service.MessageService
+	redisClient *redis.Client
+	kafkaWriter *kafka.Writer
 }
 
-func NewMessageHandler(msgSrv service.MessageService) *messageHandler{
-	return &messageHandler{msgSrv: msgSrv}
+func NewMessageHandler(msgSrv service.MessageService, redisClient *redis.Client,kafkaWriter *kafka.Writer) *messageHandler{
+	return &messageHandler{
+			msgSrv: msgSrv,
+			redisClient: redisClient,
+			kafkaWriter: kafkaWriter,
+		}
 }
 
 func (m *messageHandler) CreateMessageTx(w http.ResponseWriter, r *http.Request){
 	w.Header().Set("Content-Type","application/json")
 
+	idmKey:=r.Header.Get("X-idempotency-key")
+	if strings.TrimSpace(idmKey)=="" {
+		response.Error(w,http.StatusBadRequest,"Header X-idempotency-key wajib disertakan")
+		return 
+	}
+
+	key:=fmt.Sprintf("idempotency:message:%v",idmKey)
+	// cek udh ada di redis apa blm, kalo udh ada kick requestnya
+	isSet,err:=m.redisClient.SetNX(r.Context(),key,"processing",24*time.Hour).Result()
+	if err != nil {
+		response.Error(w,http.StatusInternalServerError,"Gagal memvalidasi idempotency key")
+		return 
+	}
+	if !isSet {
+		response.Success(w,http.StatusOK,"Pesan sudah diproses sebelumnya (idempotent)",nil)
+		return 
+	}
 	// 1. ambil req
 	var body createReq
-	err:=json.NewDecoder(r.Body).Decode(&body)
+	err=json.NewDecoder(r.Body).Decode(&body)
 	if err != nil {
+		m.redisClient.Del(r.Context(),idmKey) // hapus gembok kalo requesnya gagal
 		response.Error(w,http.StatusBadRequest,"Format json salah: "+err.Error())
 		return 
 	}
@@ -41,16 +72,30 @@ func (m *messageHandler) CreateMessageTx(w http.ResponseWriter, r *http.Request)
 	convID:=uint64(convIDInt)
 	SenderID:=r.Context().Value(middleware.UserIDKey).(uint64)
 
-	// 3. hit service
-	err=m.msgSrv.CreateMessageTx(r.Context(),convID,SenderID,body.Body)
+	event:=entity.MessageCreatedEvent{
+		EventID: idmKey,
+		ConversationID: uint64(convIDInt),
+		SenderID: SenderID,
+		Body: body.Body,
+		Timestamp: time.Now(),
+	}
+
+	// 3.tidak lagi call service msg, tapi publish ke kafka
+	eventByte,err:=json.Marshal(event)
 	if err != nil {
-		var appErr *errs.AppError		
-		if errors.As(err, &appErr) {
-			response.Error(w, appErr.Code, appErr.Message)
-			return 
-		}
-		// Fallback Jaga-jaga: Jika error-nya bukan dari errs.AppError, jangan sampai server mati!
-		response.Error(w, http.StatusInternalServerError, "Terjadi kesalahan sistem yang tidak terduga")
+		m.redisClient.Del(r.Context(),idmKey) // hapus gembok kalo requesnya gagal
+		slog.Error("Gagal memproses marshal event","error",err)
+		response.Error(w,http.StatusBadRequest,"Gagal memproses pesan: "+err.Error())
+		return 
+	}
+	err=m.kafkaWriter.WriteMessages(r.Context(),kafka.Message{
+		Key: []byte(convIDStr),
+		Value: eventByte,
+	})
+	if err != nil {
+		m.redisClient.Del(r.Context(),idmKey) // hapus gembok kalo requesnya gagal
+		slog.Error("Gagal publish write message kafka","error",err)
+		response.Error(w,http.StatusBadRequest,"Gagal mengirim pesan ke server: "+err.Error())
 		return 
 	}
 
@@ -60,7 +105,7 @@ func (m *messageHandler) CreateMessageTx(w http.ResponseWriter, r *http.Request)
 		"sender_id":SenderID,
 		"message":body,
 	}
-	response.Success(w,http.StatusCreated,"Berhasil membuat pesan baru",data)
+	response.Success(w,http.StatusAccepted,"Berhasil menerima pesan dan sedang diproses",data)
 
 }
 
