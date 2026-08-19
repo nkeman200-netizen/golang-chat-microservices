@@ -48,7 +48,7 @@ func (m *messageHandler) CreateMessageTx(w http.ResponseWriter, r *http.Request)
 	}
 
 	key:=fmt.Sprintf("idempotency:message:%v",idmKey)
-	// cek udh ada di redis apa blm, kalo udh ada kick requestnya
+	// cek udh ada di redis apa blm, kalo udh ada kick requestnya. set if not exist
 	isSet,err:=m.redisClient.SetNX(r.Context(),key,"processing",24*time.Hour).Result()
 	if err != nil {
 		response.Error(w,http.StatusInternalServerError,"Gagal memvalidasi idempotency key")

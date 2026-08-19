@@ -97,3 +97,8 @@
 - Membangun `Kafka Worker` independen menggunakan goroutine untuk memproyeksikan data ke MySQL secara asinkronus (Write Model).
 - Mengonversi `MessageHandler` menjadi murni *Event Publisher* yang membalas *request* secara instan dengan status `202 Accepted`.
 - Menerapkan pola *Envelope JSON* pada *Worker* untuk menyiarkan status `success` dan `error` ke Redis Pub/Sub, memisahkan secara total jalur *Command* (REST API) dan *Query* (WebSocket).
+
+**[2026-08-19]**
+- Melakukan *refactoring* pada komunikasi Redis Pub/Sub dengan mengimplementasikan Go Generics (`EnvelopePattern[T any]`) untuk memastikan *Type Safety* saat *marshal/unmarshal* JSON.
+- Memisahkan pendengar WebSocket (Hub) menjadi dua jalur independen: `ListenPubSub` untuk pesan dan `ListenConversationPubSub` untuk obrolan, mengeliminasi beban MySQL saat mendistribusikan notifikasi grup baru.
+- Mengimplementasikan isolasi *Context Timeout* menggunakan *Closure* pada `MessageWorker` dan `ConversationWorker` untuk menjamin keamanan dari *Memory Leak*.

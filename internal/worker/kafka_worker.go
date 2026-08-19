@@ -3,6 +3,7 @@ package worker
 import (
 	"chat-core/internal/entity"
 	"chat-core/internal/service"
+	"chat-core/pkg/envenlop"
 	"context"
 	"encoding/json"
 	"log/slog"
@@ -11,12 +12,6 @@ import (
 	"github.com/redis/go-redis/v9"
 	"github.com/segmentio/kafka-go"
 )
-
-type EnvelopePattern struct {
-	Type           string `json:"type"`
-	ConversationID uint64 `json:"conversation_id"`
-	Data           any    `json:"data"` // Tipe 'any' membuatnya bisa diisi struct apa saja
-}
 
 type MessageWorker struct {
 	msgSrv service.MessageService
@@ -56,25 +51,28 @@ func (mw *MessageWorker) Run(){
 		}
 		func ()  {
 			cDB,cancleDB:=context.WithTimeout(context.Background(),3*time.Second)
-			err=mw.msgSrv.CreateMessageTx(cDB,event.ConversationID,event.SenderID,event.Body)
 			defer cancleDB()
 			
+			err=mw.msgSrv.CreateMessageTx(cDB,event.ConversationID,event.SenderID,event.Body)
 			cRedis,cancleRedis:=context.WithTimeout(context.Background(),2*time.Second)
 			defer cancleRedis()
 			if err != nil {
 				slog.Error("Kafka worker: gagal menyimpan ke database","event_id",event.EventID,"error",err)
-				errEnvelop:=&EnvelopePattern{
-					Type:"error",
+				errEnvelop:=envenlop.EnvelopePattern[envenlop.ErrEnvenlopData]{
+					Type:"error_message",
 					ConversationID:event.ConversationID,
-					Data:map[string]any{"event_id":event.EventID,"message":"Gagal menyimpan pesan"},
+					Data:envenlop.ErrEnvenlopData{
+							EventID:event.EventID,
+							UserID:event.SenderID,
+							Message:"Gagal menyimpan pesan",
+						},
 				}
 				errBytes,_:=json.Marshal(errEnvelop)
 				mw.redisClient.Publish(cRedis,"chat_channel",errBytes)
-				cancleRedis()
 				return 
 			}
-			successEnventlop:=EnvelopePattern{
-				Type:"success",
+			successEnventlop:=envenlop.EnvelopePattern[entity.MessageCreatedEvent]{
+				Type:"new_message",
 				ConversationID:event.ConversationID,
 				Data:event,
 			}

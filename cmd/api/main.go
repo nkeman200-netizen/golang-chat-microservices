@@ -31,28 +31,33 @@ func main() {
 	}
 	//load koneksi database
 	db:=database.ConnectDB()
-	kafkaProducer:=database.ConnectKafkaProducer()
 	redisClient:=database.ConnectRedis()
-	defer kafkaProducer.Close()
-
+	
 	userR:=repository.NewUserRepositoryImpl(db)
 	userS:=service.NewUserServiceImp(userR)
 	userH:=handler.NewUserHandler(userS)
 	
+	convKafkaWriter:=database.ConnectKafkaProducer("chat_conversation_event")
+	defer convKafkaWriter.Close()
 	convR:=repository.NewCreateConversationImpl(db)
 	convS:=service.NewConversationServiceImpl(convR)
-	convH:=handler.NewConversationHandler(convS)
-
+	convH:=handler.NewConversationHandler(convS,redisClient,convKafkaWriter)
+	
+	msgKafkaWriter:=database.ConnectKafkaProducer("chat_message_event")
+	defer msgKafkaWriter.Close()
 	msgR:=repository.NewMessageImpl(db)
 	msgS:=service.NewMessageServiceImp(msgR,convR)
-	msgH:=handler.NewMessageHandler(msgS,redisClient,kafkaProducer)
-
+	msgH:=handler.NewMessageHandler(msgS,redisClient,msgKafkaWriter)
+	
 	anlyR:=repository.NewAnalyticRepositoryImpl(db)
 	anlyS:=service.NewAnalyticServiceImpl(anlyR)
 	anlyH:=handler.NewAnalyticHandlerImpl(anlyS)
-
+	
 	kafkaWorker:=worker.NewMessageWorker(msgS,redisClient)
 	go kafkaWorker.Run()
+	
+	convWorker:=worker.NewConversationWorker(redisClient,convS)
+	go convWorker.Run()
 	
 	//load koneksi router
 	r := chi.NewRouter()

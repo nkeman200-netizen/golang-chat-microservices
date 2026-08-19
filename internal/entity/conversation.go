@@ -11,3 +11,11 @@ type Conversation struct {
 	CreatedAt time.Time        `json:"created_at"`
 	UpdatedAt time.Time        `json:"updated_at"`
 }
+
+type ConversationCreatedEvent struct{
+	EventID string `json:"event_id"`
+	Tipe string `json:"type"`
+	Name *string `json:"name"` //kalo bikn group, userid nya kan ga pasti cuma dua, gimana ya? aku ingetnya pake ...args
+	IDs []uint64 `json:"ids"`
+	Timestamp time.Time `json:"timestamp"`
+}
